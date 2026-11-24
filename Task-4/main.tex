@@ -1,0 +1,649 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xltabular}
+\usepackage{enumitem}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{pdflscape}
+\usepackage{caption}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\renewcommand{\arraystretch}{1.22}
+\captionsetup{font=small,labelfont=bf}
+\captionsetup[table]{position=top}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+\newcommand{\ra}{\ensuremath{\rightarrow}}
+\newcommand{\tak}{\ensuremath{\checkmark}}
+
+\begin{document}
+
+% ---------------------------------------------------------------------
+\begin{center}
+  {\LARGE\bfseries RecipeBox -- metafory i projekt graficzny interfejsu\par}
+  \vspace{0.4em}
+  {\normalsize Projektowanie doświadczeń użytkownika -- zadanie 4\par}
+  {\normalsize Mateusz Gawłowski, Filip Zmyślony\par}
+\end{center}
+
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section*{Wprowadzenie}
+\addcontentsline{toc}{section}{Wprowadzenie}
+
+Dokument zawiera rozwiązanie zadania 4 dla projektu RecipeBox -- mobilnej aplikacji do przechowywania przepisów, planowania posiłków i przygotowywania list zakupów. Celem zadania jest zaprojektowanie warstwy pojęciowej i graficznej interfejsu: języka, którym aplikacja mówi do użytkownika, metafor, widoków i zasad interakcji.
+
+Punktem wyjścia są wyniki wcześniejszych zadań:
+\begin{itemize}[leftmargin=*,nosep]
+  \item zadanie 2 -- wywiady z uczestnikami U1--U4 (dwoje rodziców i dwie osoby w wieku 19--24 lat), cel aplikacji, zadania i technologia (React Native z Expo, Spring Boot, PostgreSQL);
+  \item zadanie 3 (w wersji rozszerzonej) -- persony rodzica, młodego dorosłego (studenta) i seniora, konteksty użycia (kuchnia, sklep, dom, w drodze), przypadki użycia PU1--PU7 i funkcjonalności F1--F7.
+\end{itemize}
+
+Rozdział~\ref{sec:persony} przedstawia persony i przypisuje im cechy istotne dla projektu interfejsu. Kolejne rozdziały odpowiadają na punkty zadania:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item słownictwo i pojęcia użytkowników (rozdz.~\ref{sec:slownictwo});
+  \item metafory, z których najwyżej połowa to ikony (rozdz.~\ref{sec:metafory});
+  \item zadania aplikacji z punktu widzenia użytkownika (rozdz.~\ref{sec:zadania});
+  \item widoki użytkownika (rozdz.~\ref{sec:widoki});
+  \item papierowe prototypy przygotowane przez czterech potencjalnych użytkowników -- dwóch odpowiadających personie rodzica i dwóch odpowiadających personie młodego dorosłego (rozdz.~\ref{sec:prototypy});
+  \item kluczowe elementy projektu ekranów i możliwości implementacji prototypów użytkowników (rozdz.~\ref{sec:dyskusja}).
+\end{enumerate}
+
+% =====================================================================
+\section{Persony i ich cechy w kontekście aplikacji}
+\label{sec:persony}
+
+Projekt interfejsu opiera się na trzech personach z zadania 3. Persony nazwano według roli, a nie imieniem, ponieważ opisują grupę użytkowników, a nie jedną osobę:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{persona rodzica} -- persona główna, reprezentowana w badaniach przez uczestników U1 i U2;
+  \item \textbf{persona młodego dorosłego (studenta)} -- persona główna, reprezentowana przez uczestników U3 (24 lata) i U4 (19 lat);
+  \item \textbf{persona seniora} -- persona uzupełniająca, wyznaczająca wymagania dostępności. Wśród uczestników wywiadów nie było osoby w wieku 65+, dlatego dla tej persony nie przygotowano prototypu papierowego.
+\end{itemize}
+
+Tabela~\ref{tab:persony} przypisuje personom cechy istotne dla projektu interfejsu RecipeBox: sposób gotowania i robienia zakupów, biegłość w obsłudze telefonu, preferowany sposób interakcji, słownictwo, kluczowe zadania i widoki. Oznaczenia zadań (Z), widoków (W) i metafor (M) odnoszą się do kolejnych rozdziałów.
+
+{\footnotesize
+\begin{xltabular}{\textwidth}{@{}L{2.5cm}YYY@{}}
+\caption{Cechy person w kontekście aplikacji RecipeBox}\label{tab:persony}\\
+\toprule
+Cecha & Persona rodzica & Persona młodego dorosłego (studenta) & Persona seniora (uzupełniająca) \\
+\midrule
+\endfirsthead
+\toprule
+Cecha & Persona rodzica & Persona młodego dorosłego (studenta) & Persona seniora (uzupełniająca) \\
+\midrule
+\endhead
+Wiek i sytuacja życiowa & 40--55 lat; rodzina czteroosobowa z dziećmi w wieku szkolnym; praca w stałych godzinach & 19--24 lata; studia dzienne i praca dorywcza lub pierwsza praca; od niedawna mieszka samodzielnie, z partnerem lub ze współlokatorami; ograniczony budżet & 65+; na emeryturze; mieszka samodzielnie, w weekendy gotuje dla rodziny \\
+Gotowanie & obiady 6--7 dni w tygodniu; stały zestaw sprawdzonych dań; nowe przepisy głównie na ciasta i desery & 5--6 razy w tygodniu; proste i szybkie dania, często od razu na 2--3 dni; liczy kalorie i białko; słabo wyposażona kuchnia & tradycyjne dania i wypieki według długich, rodzinnych przepisów \\
+Planowanie i zakupy & plan obiadów na cały tydzień, układany w niedzielę wieczorem; duże zakupy raz w tygodniu, w sobotę, w supermarkecie & plan na kilka dni; małe, częste zakupy w osiedlowym sklepie; często decyzja „co zrobić z tego, co mam” & zakupy kilka razy w tygodniu, bez spisanego planu \\
+Przechowywanie przepisów dziś & zeszyt, segregator z wydrukami od znajomych, blogi kulinarne & linki z mediów społecznościowych, zrzuty ekranu, notatki w telefonie & stary zeszyt z rodzinnymi przepisami \\
+Urządzenie i biegłość & smartfon z Androidem (ok. 6,5 cala); średnia biegłość; komunikatory, bankowość, notatki; pisze wolniej & smartfon z iOS lub Androidem; wysoka biegłość; szybko pisze; zna wzorce z popularnych aplikacji (filtry, gesty, tryb ciemny) & smartfon od niedawna; powiększona czcionka systemowa (150--200\%); pisze powoli; obawia się pomyłki \\
+Preferowany sposób interakcji & dotknięcia opisanych przycisków, bez ukrytych gestów; duże pola dotyku; potwierdzenie i możliwość cofnięcia & jak najmniej ekranów; jedno dotknięcie do celu; gesty jako skróty; szybkie filtry zamiast formularzy & duże przyciski z napisami; brak gestów i limitów czasu; wyraźne potwierdzenie każdej zmiany \\
+Najważniejsze informacje o daniu & nazwa, czas, liczba osób, składniki & czas, kalorie, białko i pozostałe makroskładniki, porcje & składniki i kroki dużą czcionką \\
+Cele w aplikacji & wszystkie przepisy w jednym miejscu; plan tygodnia w kilka minut; jedna kompletna lista na zakupy; wykorzystanie tego, co zostało w lodówce & w minutę znaleźć danie z tego, co jest w domu; kontrolować kalorie; zapisywać sprawdzone przepisy innych; dodawać składniki do listy jednym dotknięciem & przenieść rodzinne przepisy do telefonu i przekazać je bliskim; gotować z telefonu bez szukania w długim tekście \\
+Frustracje & nie znajduje przepisu, gdy pamięta tylko składniki; zapomina produkty; reklamy na blogach; gasnący ekran i mokre ręce & długie wstępy i reklamy; brak informacji o czasie i kaloriach; przepisy wymagające sprzętu; wiele ekranów & drobny tekst; ikony bez podpisów; zakładanie konta i zapamiętywanie hasła; angielskie nazwy \\
+Kontekst użycia & dom (planowanie wieczorem); kuchnia (telefon oparty o ścianę, mokre ręce); supermarket (jedna ręka zajęta wózkiem) & w drodze (komunikacja miejska, jedna ręka); kuchnia (często gotowanie we dwoje); osiedlowy sklep & kuchnia (telefon na blacie, ręce w mące); dom (spokojne przepisywanie z zeszytu) \\
+Charakterystyczne słownictwo & obiad, zeszyt, sprawdzone, plan, kartka, odhaczyć, dopisać & apka, kcal, makro, meal prep, szybkie, filtry, link & przepis, zeszyt, krok, ciasto, „żeby nie zepsuć” \\
+Kluczowe zadania & Z1, Z2, Z5, Z6, Z8 & Z3, Z4, Z7, Z8 & Z1, Z8, Z9 \\
+Najważniejsze widoki & W2 Moja książka, W6 Plan tygodnia, W7 Lista zakupów, W8 Gotuję & W5 Szukaj, W3 Karta przepisu, W8 Gotuję & W1 Start, W4 Dopisz przepis, W8 Gotuję \\
+Najbliższe metafory & książka kucharska z przekładkami (M1, M2), karteczki planu (M6), kartka z listą i alejki sklepu (M7, M8) & lodówka (M5), karta przepisu z liczbami (M3, M16, M17), przewracanie stron (M10) & książka kucharska (M1), podstawka na książkę (M10) \\
+Miara sukcesu & plan obiadów i lista zakupów gotowe w mniej niż 10 minut, bez pominiętych produktów & od otwarcia aplikacji do instrukcji gotowania w mniej niż minutę & samodzielne dopisanie przepisu i przejście przez wszystkie kroki gotowania \\
+Uczestnicy reprezentujący personę & U1, U2 & U3, U4 & -- \\
+\bottomrule
+\end{xltabular}
+}
+
+\textbf{Wnioski dla projektu interfejsu.}
+\begin{itemize}[leftmargin=*,nosep]
+  \item Persona rodzica myśli tygodniem, obiadami i listą zakupów, a persona młodego dorosłego -- pojedynczym posiłkiem, czasem i kaloriami. Interfejs musi dawać równy dostęp do planowania i do szybkiego wyszukiwania.
+  \item Obie persony główne różnią się biegłością: rodzic oczekuje opisanych przycisków, student -- skrótów i gestów. Każda akcja ma więc widoczny przycisk, a gest jest tylko skrótem.
+  \item Persona seniora wyznacza minimalne wymagania czytelności, wspólne dla wszystkich: duży tekst, podpisy pod ikonami, wysoki kontrast i możliwość cofnięcia.
+\end{itemize}
+
+% =====================================================================
+\section{Słownictwo i pojęcia użytkowników}
+\label{sec:slownictwo}
+
+\subsection{Sposób analizy}
+
+Słownictwo zebrano z trzech źródeł: odpowiedzi U1--U4 na osiem pytań wywiadu (zadanie 2), opisu kontekstów użycia oraz przebiegu przypadków użycia PU1--PU7 (zadanie 3). Wypisano rzeczowniki i czasowniki, którymi użytkownicy opisują gotowanie, planowanie i zakupy, a następnie pogrupowano je na obiekty, czynności, cechy oraz miejsca i czas. Na końcu porównano je z terminami technicznymi ze specyfikacji, aby wskazać słowa, których interfejs nie powinien używać.
+
+\subsection{Słownik użytkownika}
+
+{\small
+\begin{xltabular}{\textwidth}{@{}L{2.9cm}L{4.6cm}YL{2.6cm}@{}}
+\caption{Charakterystyczne słownictwo i pojęcia użytkowników}\label{tab:slownik}\\
+\toprule
+Pojęcie użytkownika & Przykład wypowiedzi (źródło) & Znaczenie dla aplikacji & Etykieta w interfejsie \\
+\midrule
+\endfirsthead
+\toprule
+Pojęcie użytkownika & Przykład wypowiedzi (źródło) & Znaczenie dla aplikacji & Etykieta w interfejsie \\
+\midrule
+\endhead
+\multicolumn{4}{@{}l}{\textit{Obiekty}} \\
+zeszyt z przepisami, segregator, kartka & „Przepisy mam w zeszycie” (U1), „mam segregator z kartkami” (U2) & Własny zbiór przepisów, uporządkowany i „mój” & Moja książka \\
+przekładki, rodzaje dań & segregator z kartkami podzielony na części (U2), „z nowych potraw najczęściej ciasta i desery” (U1) & Podział przepisów na grupy & Zupy, Obiady, Desery\dots \\
+sprawdzone, ulubione potrawy & „często wracam do sprawdzonych potraw” (U1), „stały zestaw ulubionych potraw” (U2) & Przepisy, do których się wraca & Ulubione (serce) \\
+przepis od znajomych, wydruk, blog & „dostaję wydruki od znajomych” (U2), „linki z mediów społecznościowych” (U3) & Przepisy innych osób & Od innych \\
+składniki, lodówka, resztki & „sprawdzam, co zostało w lodówce” (U1), „chcę wykorzystać resztki” (U3) & Szukanie po tym, co jest w domu & Co masz w lodówce? \\
+łyżka, szklanka, szczypta, porcje & domowe miary z zeszytu (U1, U2), „na kilka porcji do przodu” (U3) & Ilości wpisywane tak, jak w zeszycie & 3 łyżki mąki, 4 porcje \\
+plan, obiad, tydzień & „plan jest raczej w głowie” (U1), „rozpisuję obiady na cały tydzień” (U2) & Przypisanie dań do dni & Plan tygodnia, obiad \\
+lista zakupów, kartka & „spisuję produkty na kartce” (U1), „piszę listę na papierze” (U2) & Lista generowana z planu & Lista zakupów \\
+kalorie, makro, czas & „brak szybkiej informacji o czasie i wartościach odżywczych” (U4), „pilnuje składników odżywczych” (U3) & Informacje na karcie przepisu & 25 min, 520 kcal, B/T/W \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Czynności}} \\
+zapisać, przepisać, dopisać & przepisywanie z zeszytu, zapisywanie linków (U1, U3) & Dodanie przepisu, kopia przepisu innej osoby & Dopisz przepis, Przepisz do mojej książki \\
+szukać, filtrować & „szukam po nazwie produktu” (U2), „szybkie filtrowanie” (U3) & Wyszukiwanie po nazwie i składnikach & Szukaj \\
+zaplanować, rozpisać & „planuję na cały bieżący tydzień” (U4) & Układanie planu & Dodaj obiad, Przenieś na\dots \\
+odhaczyć, skreślić, nie zapomnieć & „zdarza mi się coś pominąć” (U2), „z pamięci często zapomnę o czymś” (U1) & Oznaczanie kupionych produktów & odhaczenie, W koszyku \\
+gotować, przewijać & „trudno przewijać podczas gotowania” (U1), „obsługa dotykowego ekranu” (U2) & Prowadzenie krok po kroku & Gotuję krok po kroku, Dalej \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Cechy}} \\
+szybkie, proste & „proste i szybkie dania” (U4), „chcę wykonać wszystko szybko” (U3) & Filtr czasu & do 30 min \\
+na kilka dni, porcje & „gotuję na kilka dni” (U3) & Liczba porcji & 4 porcje \\
+bez reklam, bez zbędnej treści & „strony są przeładowane reklamami” (U2), „za dużo treści przed przepisem” (U4) & Zasada projektowa: od razu składniki i kroki & -- \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Miejsca i czas}} \\
+kuchnia, mokre ręce, ekran gaśnie & „ekran gaśnie”, „trzeba mieć suche i czyste ręce” (U1) & Tryb gotowania & ekran nie gaśnie \\
+sklep, sobota, weekend & „zakupy raz w tygodniu w weekend” (U2), „w sąsiednim sklepie” (U4) & Lista w sklepie, w ruchu & Lista zakupów -- sobota \\
+niedziela, po pracy & planowanie w weekend (U2), gotowanie po zajęciach lub pracy (persona młodego dorosłego) & Kontekst planowania i szybkiego gotowania & -- \\
+\bottomrule
+\end{xltabular}
+}
+
+\subsection{Terminy techniczne do zastąpienia}
+
+Specyfikacja z zadania 2 opisuje aplikację językiem programisty (rekord, filtr, zakres, widoczność). Użytkownicy tych słów nie używają, dlatego w interfejsie zastępuje się je słowami z tabeli~\ref{tab:slownik}.
+
+\begin{center}
+\captionof{table}{Terminy techniczne i ich odpowiedniki w interfejsie}\label{tab:terminy}
+{\small
+\begin{tabularx}{\textwidth}{@{}L{4.0cm}YL{4.0cm}@{}}
+\toprule
+Termin techniczny & Dlaczego go unikamy & Etykieta w interfejsie \\
+\midrule
+Planer, pozycja planu & U1 i U2 mówią „plan” i „obiad na środę” & Plan tygodnia, obiad \\
+Publiczna biblioteka, zakres „Publiczne” & nikt nie mówi o „bibliotece”; mówią o przepisach od znajomych & Od innych \\
+Zapis kopii przepisu & „kopia” kojarzy się z plikiem; w zeszycie przepis się przepisuje & Przepisz do mojej książki \\
+Widoczność: prywatny / publiczny & słowa urzędowe; nie mówią, kto zobaczy przepis & Tylko dla mnie / Pokaż innym \\
+Kategoria & U1 i U2 mówią o zupach, obiadach i ciastach & Rodzaj dania \\
+Generuj listę & „generowanie” brzmi technicznie & Zrób listę zakupów \\
+Pozycja kupiona & na kartce produkt się odhacza, w sklepie wkłada do koszyka & W koszyku \\
+Tryb gotowania & nie mówi, co się stanie po dotknięciu & Gotuję krok po kroku \\
+Wartości odżywcze, makroskładniki & U3 i U4 mówią „kalorie” i „makro”; skróty wymagają objaśnienia & kcal, B / T / W (białko, tłuszcze, węglowodany) \\
+Rejestracja & neutralne, ale mniej zrozumiałe dla starszych osób & Utwórz konto \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+\subsection{Wnioski ze słownictwa}
+
+\begin{itemize}[leftmargin=*,nosep]
+  \item Słownictwo pochodzi z domowej kuchni i z papieru: zeszyt, kartka, segregator, lodówka, odhaczanie, dopisywanie. Z tego świata należy brać metafory.
+  \item Rodzice (U1, U2) mówią o obiadach, tygodniu i sprawdzonych przepisach. Młodzi dorośli (U3, U4) dodają kalorie, makro, czas i skróty („apka”, „meal prep”). Wspólne dla obu grup są składniki, lodówka i lista zakupów.
+  \item Czasowniki użytkowników opisują konkretne czynności (dopisać, odhaczyć, przenieść), więc przyciski powinny mieć etykiety czasownikowe: „Dopisz przepis”, „Zrób listę zakupów”, „Gotuję krok po kroku”.
+  \item Skróty (kcal, B/T/W) są potrzebne młodszym użytkownikom, ale przy pierwszym wystąpieniu muszą mieć objaśnienie dla pozostałych.
+\end{itemize}
+
+% =====================================================================
+\section{Metafory}
+\label{sec:metafory}
+
+\subsection{Zasady doboru}
+
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Źródło w słownictwie} -- każda metafora wywodzi się z pojęć z tabeli~\ref{tab:slownik}, a nie z pomysłu projektantów.
+  \item \textbf{Jeden spójny świat} -- wszystkie metafory pochodzą z domowej kuchni: zeszytu z przepisami, lodówki, kartki z listą i sklepu.
+  \item \textbf{Znane obu grupom} -- metafora musi być zrozumiała zarówno dla persony rodzica, jak i dla persony młodego dorosłego.
+  \item \textbf{Uczciwe granice} -- metafora nie może obiecywać więcej, niż aplikacja potrafi. Dla każdej opisano, gdzie przestaje pasować.
+  \item \textbf{Ograniczona liczba ikon} -- zaproponowano 18 metafor, z czego 8 to ikony (44\%), więc ikony stanowią mniej niż połowę. Każda ikona ma podpis tekstowy.
+\end{itemize}
+
+\subsection{Metafory koncepcyjne, interakcyjne i wizualne}
+
+Metafory koncepcyjne określają, jak użytkownik rozumie organizację aplikacji. Metafory interakcyjne opisują sposób działania, a wizualne -- wygląd elementów.
+
+{\small
+\begin{xltabular}{\textwidth}{@{}L{0.7cm}L{2.6cm}L{1.6cm}L{3.2cm}YL{3.4cm}@{}}
+\caption{Metafory M1--M10 (bez ikon)}\label{tab:metafory}\\
+\toprule
+ID & Metafora & Typ & Źródło w świecie użytkownika & Zastosowanie w aplikacji & Granica metafory \\
+\midrule
+\endfirsthead
+\toprule
+ID & Metafora & Typ & Źródło w świecie użytkownika & Zastosowanie w aplikacji & Granica metafory \\
+\midrule
+\endhead
+M1 & Książka kucharska (zeszyt z przepisami) & koncepcyjna & zeszyt U1, segregator U2 & Zakładka „Przepisy” to „Moja książka”: zbiór własnych przepisów, do którego się dopisuje. & W zeszycie jest stała kolejność stron, w aplikacji przepisy są sortowane (ostatnio otwierane, alfabetycznie) -- sposób sortowania jest widoczny. \\
+M2 & Przekładki segregatora & wizualna & segregator U2 & Rodzaje dań jako kolorowe zakładki nad listą przepisów (Wszystkie, Zupy, Obiady, Desery). & Mieści się 4--5 przekładek; kolejne są dostępne po przewinięciu. Kolor zawsze idzie w parze z nazwą. \\
+M3 & Karta przepisu (fiszka) & wizualna & wydruki od znajomych U2 & Każdy przepis to karta z miniaturą, nazwą, czasem i kaloriami. & Na karcie mieszczą się 2--3 informacje; reszta jest na ekranie przepisu. \\
+M4 & Przepisywanie przepisu od znajomej & interakcyjna & „dostaję wydruki od znajomych” U2 & Przepis z sekcji „Od innych” zapisuje się przyciskiem „Przepisz do mojej książki” jako niezależna kopia, którą można zmieniać. & Użytkownik może oczekiwać zmian wprowadzanych przez autora. Kopia pokazuje „przepisane od: autor, data”. \\
+M5 & Lodówka („Co masz w lodówce?”) & koncepcyjna & U1, U3, U4 -- resztki, lodówka & Wyszukiwanie po składnikach: wpisane składniki stają się żetonami jak magnesy na drzwiach lodówki. & Aplikacja nie prowadzi spisu zawartości lodówki. Żetony dotyczą tylko bieżącego wyszukiwania. \\
+M6 & Karteczki na lodówce (plan tygodnia) & wizualna i interakcyjna & „rozpisuję obiady na cały tydzień” U2, plan tygodnia w prototypie U4 & Dni tygodnia jako wiersze, obiady jako żółte karteczki, które można przenieść na inny dzień. & Przeciąganie karteczki jest trudne dla części osób (U2: „największym problemem jest obsługa dotykowego ekranu”), dlatego przeniesienie jest też w menu karteczki. \\
+M7 & Kartka z listą zakupów & interakcyjna & kartka U1, U2 & Lista do odhaczania; odhaczony produkt jest przekreślony; „Dopisz produkt” na dole kartki. & Kartka nie sumuje ilości. Aplikacja sumuje ilości z kilku przepisów, więc pokazuje, skąd pochodzą. \\
+M8 & Alejki sklepu (działy) & koncepcyjna & „żeby nie chodzić w kółko” U2 & Lista podzielona na działy: warzywa, nabiał, mięso, pieczywo\dots & Każdy sklep ma inny układ. Kolejność działów jest stała, a produkty nieznane trafiają do „Inne”. \\
+M9 & Koszyk & interakcyjna & zakupy w sklepie & Odhaczone produkty trafiają do sekcji „W koszyku” na dole listy. & Nie oznacza zakupów online: aplikacja nie ma płatności ani zamówień. \\
+M10 & Podstawka na książkę kucharską i przewracanie stron & interakcyjna & ekran gaśnie i trudne przewijanie (U1), „prosty widok kroków przepisu” (U4) & Tryb „Gotuję”: jeden krok to jedna strona; przewraca się ją gestem lub przyciskiem „Dalej”; ekran nie gaśnie. & Gest można wykonać przypadkiem brudną ręką, więc widoczny jest numer kroku i przycisk „Wstecz”. \\
+\bottomrule
+\end{xltabular}
+}
+
+\subsection{Ikony}
+
+Ikony pochodzą z zestawu Material Design Icons, dostępnego w React Native Paper przez \texttt{@expo/vector-icons}. Każda ikona występuje z podpisem, ponieważ persona seniora wymaga opisanych przycisków, a w prototypach użytkowników większość akcji to przyciski z napisami (np. „Dodaj do listy”, „Dodaj do tygodnia”).
+
+\begin{center}
+\captionof{table}{Metafory ikonowe M11--M18}\label{tab:ikony}
+{\small
+\begin{tabularx}{\textwidth}{@{}L{0.7cm}L{2.2cm}L{3.5cm}L{3.0cm}Y@{}}
+\toprule
+ID & Ikona & Nazwa w zestawie & Znaczenie & Ryzyko i sposób ograniczenia \\
+\midrule
+M11 & otwarta książka & \texttt{book-open-variant} & zakładka „Przepisy” & może oznaczać „instrukcję” -- podpis „Przepisy” \\
+M12 & lupa & \texttt{magnify} & zakładka „Szukaj” & powszechnie rozumiana \\
+M13 & kartka z kalendarza & \texttt{calendar-week} & zakładka „Plan”, przycisk „Do planu” & może sugerować przypomnienia -- aplikacja ich nie wysyła; podpis „Plan” \\
+M14 & koszyk & \texttt{basket-outline} & zakładka „Zakupy”, „Na listę”, sekcja „W koszyku” & może sugerować zakupy online -- brak płatności, podpis „Zakupy” \\
+M15 & serce & \texttt{heart-outline} / \texttt{heart} & ulubione, „sprawdzone” przepisy & w mediach społecznościowych serce to „polubienie” widoczne dla innych; tu jest prywatne \\
+M16 & minutnik & \texttt{timer-outline} & czas przygotowania, minutnik w kroku & -- \\
+M17 & płomień & \texttt{fire} & kalorie & może kojarzyć się z ostrością potrawy -- zawsze z liczbą i „kcal” \\
+M18 & kosz na śmieci & \texttt{trash-can-outline} & usuń & usunięcie zawsze z możliwością „Cofnij” \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+\textbf{Udział ikon.} 8 z 18 metafor to ikony, czyli 44\%, co spełnia warunek, by ikony stanowiły najwyżej połowę metafor.
+
+\subsection{Metafory w warstwie graficznej}
+
+Metafory wpływają też na styl graficzny, ale tylko w formie sugestii, bez naśladowania papieru (tekstury obniżałyby kontrast):
+\begin{itemize}[leftmargin=*,nosep]
+  \item ciepła paleta kuchenna: akcent w kolorze terakoty (\#A8432C, kontrast z białym tłem ok. 6:1), tło kart w odcieniu papieru (\#F4F1EC);
+  \item karteczki planu w kolorze jasnożółtym (\#FFF3B0) z ciemnym tekstem;
+  \item lista zakupów z polami odhaczania i przekreśleniem jak na kartce;
+  \item w trybie ciemnym (przewidzianym w specyfikacji) te same role kolorów w ciemnych odcieniach.
+\end{itemize}
+
+% =====================================================================
+\section{Zadania aplikacji z punktu widzenia użytkownika}
+\label{sec:zadania}
+
+Zadania opisano słowami użytkownika, tak jak przedstawiliby je użytkownicy odpowiadający poszczególnym personom. Opis przebiegu odwołuje się do metafor z rozdziału~\ref{sec:metafory} (oznaczenia M1--M18), a ostatnia kolumna wskazuje przypadek użycia z zadania 3.
+
+{\small
+\begin{xltabular}{\textwidth}{@{}L{3.3cm}L{1.5cm}YL{1.5cm}L{0.9cm}@{}}
+\caption{Zadania aplikacji z perspektywy użytkownika}\label{tab:zadania}\\
+\toprule
+Zadanie (słowami użytkownika) & Persona & Jak to robię w aplikacji & Metafory & PU \\
+\midrule
+\endfirsthead
+\toprule
+Zadanie (słowami użytkownika) & Persona & Jak to robię w aplikacji & Metafory & PU \\
+\midrule
+\endhead
+Z1. „Chcę mieć swój zeszyt z przepisami w telefonie.” & rodzic & Zakładam konto i otwieram „Moją książkę”. Dotykam „Dopisz przepis” i piszę składniki linijka po linijce, tak jak w zeszycie (np. „3 łyżki mąki”). Wybieram przekładkę „Obiady” i zapisuję. Nowy przepis pojawia się jako karta w mojej książce. & M1, M2, M3, M11 & PU5, PU1 \\
+Z2. „Nie pamiętam nazwy, ale pamiętam, co w nim było.” & rodzic & Otwieram „Szukaj” i w polu „Co masz w lodówce?” wpisuję jajka i szpinak. Każdy składnik zamienia się w żeton jak magnes na lodówce. Widzę karty pasujących przepisów z mojej książki i od innych. & M5, M3, M12 & PU2 \\
+Z3. „Mam makaron i pół godziny -- co zrobić?” & młody dorosły & W „Szukaj” wpisuję makaron i pieczarki, a potem dotykam szybkich wyborów „do 30 min” i „poniżej 600 kcal”. Na kartach od razu widzę minutnik z czasem i płomień z kaloriami. Otwieram kartę i sprawdzam białko, tłuszcze i węglowodany. & M5, M3, M16, M17 & PU2 \\
+Z4. „Znajomy polecił przepis -- chcę go mieć u siebie.” & młody dorosły & W „Szukaj” wybieram „Od innych”, znajduję curry i dotykam „Przepisz do mojej książki”. Przepis trafia do mojej książki jako moja kopia; mogę zmienić w nim ilości i nie zepsuję przepisu znajomego. & M4, M1 & PU6 \\
+Z5. „W niedzielę układam obiady na cały tydzień.” & rodzic & Otwieram „Plan” i widzę dni jak na tablicy na lodówce. Przy pustym dniu dotykam „+ dodaj obiad” i wybieram przepis z ulubionych (serce). Obiad przykleja się jako żółta karteczka. Gdy zmienią się plany, przenoszę karteczkę na inny dzień z jej menu. & M6, M13, M15 & PU3 \\
+Z6. „Robię jedną listę na sobotnie zakupy i niczego nie zapominam.” & rodzic & W planie dotykam „Zrób listę zakupów”. Najpierw odhaczam to, co mam w domu, a potem dostaję kartkę z listą podzieloną na działy jak w sklepie. W sklepie odhaczam produkty, a one trafiają do koszyka na dole. Na końcu kartki dopisuję papier do pieczenia. & M7, M8, M9, M14 & PU4 \\
+Z7. „Dorzucam do listy składniki jednego dania.” & młody dorosły & Na karcie przepisu dotykam koszyka przy składniku albo przycisku „Na listę”, który dodaje wszystkie składniki naraz. & M3, M14 & PU4 \\
+Z8. „Gotuję z telefonem opartym o ścianę.” & rodzic, senior & Na karcie przepisu dotykam „Gotuję krok po kroku”. Telefon działa jak podstawka na książkę: jeden krok to jedna strona, przewracam ją machnięciem palca albo przyciskiem „Dalej”, a ekran nie gaśnie. Przy kroku widzę potrzebne ilości, a przy czasie pieczenia mogę włączyć minutnik. & M10, M16 & PU7 \\
+Z9. „Pomyłka -- chcę to cofnąć.” & wszyscy & Usuwam pozycję koszem, a na dole ekranu pojawia się „Usunięto -- Cofnij”. Jedno dotknięcie przywraca pozycję. & M18 & PU1, PU3, PU4 \\
+\bottomrule
+\end{xltabular}
+}
+
+% =====================================================================
+\section{Widoki użytkownika}
+\label{sec:widoki}
+
+\subsection{Zasady wspólne dla wszystkich widoków}
+
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Nawigacja} -- dolny pasek z czterema zakładkami: Przepisy (M11), Szukaj (M12), Plan (M13), Zakupy (M14), zawsze z ikoną i podpisem. Profil jest dostępny z nagłówka książki przepisów.
+  \item \textbf{Jedna główna akcja na ekranie} -- wyróżniona kolorem akcentu i opisana czasownikiem (np. „Zrób listę zakupów”). Pozostałe akcje mają obramowanie bez wypełnienia.
+  \item \textbf{Czytelność} -- tekst podstawowy min. 16 sp, tekst kroków w trybie gotowania min. 22 sp. Układ działa przy systemowym powiększeniu czcionki do 200\% (persona seniora).
+  \item \textbf{Pola dotyku} -- min. 48 $\times$ 48 dp. W trybie gotowania i na liście zakupów przyciski i wiersze są wyższe (min. 56--64 dp), bo ręce bywają mokre (U1, U2).
+  \item \textbf{Kontrast} -- tekst ma kontrast co najmniej 4,5:1 (WCAG 2.2): akcent \#A8432C na białym tle ok. 6:1, tekst pomocniczy \#6B6B6B na białym ok. 5,3:1. Kolor nigdy nie jest jedynym nośnikiem informacji (przekładki mają nazwy).
+  \item \textbf{Informacja zwrotna} -- każda zmiana kończy się krótkim komunikatem na dole ekranu, a usunięcie zawsze można cofnąć.
+  \item \textbf{Bez reklam i zbędnej treści} -- ekran przepisu zaczyna się od czasu, kalorii i składników (U2, U4).
+\end{itemize}
+
+\subsection{Proponowane widoki}
+
+{\small
+\begin{xltabular}{\textwidth}{@{}L{2.4cm}L{3.1cm}YL{1.8cm}L{2.5cm}@{}}
+\caption{Widoki użytkownika}\label{tab:widoki}\\
+\toprule
+Widok & Cel (zadanie) & Kluczowe elementy & Metafory & Główna akcja \\
+\midrule
+\endfirsthead
+\toprule
+Widok & Cel (zadanie) & Kluczowe elementy & Metafory & Główna akcja \\
+\midrule
+\endhead
+W1 Start & pierwsze uruchomienie (Z1) & nazwa i opis aplikacji, dwa równorzędne przyciski & -- & Utwórz konto \\
+W2 Moja książka & przeglądanie własnych przepisów (Z1) & przekładki rodzajów dań, karty przepisów z czasem, kaloriami i sercem, ikona profilu w nagłówku & M1, M2, M3, M15 & Dopisz przepis \\
+W3 Karta przepisu & sprawdzenie i użycie przepisu (Z3, Z4, Z7) & zdjęcie, czas, kalorie, porcje, B/T/W po rozwinięciu, składniki z koszykiem przy każdym, kroki; w przepisie od innych przycisk „Przepisz do mojej książki” & M3, M4, M14, M16, M17 & Gotuję krok po kroku \\
+W4 Dopisz przepis & przeniesienie przepisu z zeszytu (Z1) & nazwa, rodzaj dania, czas, porcje, kalorie (opcjonalnie), składniki wpisywane linijka po linijce, kroki (Enter = nowy krok), „Tylko dla mnie / Pokaż innym” & M1, M2 & Zapisz przepis \\
+W5 Szukaj & znalezienie dania (Z2, Z3, Z4) & pole „Co masz w lodówce?”, żetony składników, szybkie wybory (czas, kalorie, rodzaj dania), przełącznik „Wszystkie / Moje / Od innych”, karty wyników z oznaczeniem źródła & M5, M3, M12 & wybór wyniku \\
+W6 Plan tygodnia & ułożenie posiłków (Z5) & zakres dat „najbliższe 7 dni”, dni jako wiersze z porami posiłków wybranymi w profilu (np. tylko obiady albo śniadanie, obiad i kolacja), żółte karteczki z menu (zmień, przenieś na\dots, usuń), „+ dodaj” przy pustej porze & M6, M13 & Zrób listę zakupów \\
+W7 Lista zakupów & zakupy w sklepie (Z6, Z7) & informacja „z planu 23--29 listopada”, działy sklepu, wiersze do odhaczania na całej szerokości, ilości z kilku przepisów w jednym wierszu, sekcja „W koszyku”, pole „Dopisz produkt” na dole & M7, M8, M9, M14 & odhaczenie produktu \\
+W8 Gotuję & gotowanie (Z8) & „Krok 3 z 7” z paskiem postępu, duży tekst kroku, ramka „Potrzebujesz” z ilościami, minutnik przy kroku z czasem, duże przyciski „Wstecz” i „Dalej”, ekran nie gaśnie & M10, M16 & Dalej \\
+W9 Profil & ustawienia & pory posiłków widoczne w planie, wielkość liter z podglądem, motyw jasny/ciemny, wylogowanie & -- & -- \\
+\bottomrule
+\end{xltabular}
+}
+
+Rysunki~\ref{fig:widoki1} i~\ref{fig:widoki2} pokazują makiety ośmiu widoków, a rysunek~\ref{fig:mapa} -- przejścia między nimi. Widok W9 (Profil) jest prostą listą ustawień i nie ma osobnej makiety.
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\textwidth]{img/widoki-1.png}
+  \caption{Makiety widoków W2 Moja książka, W3 Karta przepisu, W8 Gotuję i W4 Dopisz przepis}
+  \label{fig:widoki1}
+
+  \vspace{1.2em}
+  \includegraphics[width=\textwidth]{img/widoki-2.png}
+  \caption{Makiety widoków W1 Start, W5 Szukaj, W6 Plan tygodnia i W7 Lista zakupów}
+  \label{fig:widoki2}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{img/mapa-nawigacji.png}
+  \caption{Mapa nawigacji między widokami. Wyróżnione widoki są dostępne z dolnego paska zakładek}
+  \label{fig:mapa}
+\end{figure}
+
+\subsection{Przepływ główny}
+
+Najważniejszy przepływ łączy wszystkie zakładki i realizuje wniosek z zadania 2: aplikacja ma skracać drogę od wyboru dania do zakupów. Użytkownik znajduje przepis (W5 lub W2), otwiera jego kartę (W3), dodaje go do planu (W6), z planu robi listę zakupów (W7), a po zakupach gotuje w trybie krok po kroku (W8). Każde przejście wymaga jednego dotknięcia opisanego przycisku, a powrót zapewnia strzałka w nagłówku lub systemowy gest „wstecz”.
+
+% =====================================================================
+\section{Papierowe prototypy użytkowników}
+\label{sec:prototypy}
+
+\subsection{Organizacja sesji}
+
+\textbf{Uczestnicy.} Prototypy przygotowało czterech potencjalnych użytkowników z wywiadów w zadaniu 2:
+\begin{itemize}[leftmargin=*,nosep]
+  \item U1 i U2 -- rodzice, reprezentujący personę rodzica;
+  \item U3 (24 lata) i U4 (19 lat) -- młodzi dorośli, reprezentujący personę młodego dorosłego (studenta).
+\end{itemize}
+Persona seniora nie ma reprezentanta wśród uczestników wywiadów, dlatego jej potrzeby uwzględniono bezpośrednio w zasadach widoków (rozdz.~\ref{sec:widoki}).
+
+\textbf{Materiały.} Kartki A4 gładkie i w kropki, ołówki, długopisy i flamastry. Każdy uczestnik wybrał materiały sam.
+
+\textbf{Instrukcja dla uczestnika} (czytana na głos, bez pokazywania makiet z rozdziału~\ref{sec:widoki}, aby nie sugerować rozwiązań):
+\begin{quote}
+„Proszę narysować, jak Pani/Pan wyobraża sobie aplikację w telefonie do przepisów, planowania posiłków i zakupów. Wystarczą 3--4 najważniejsze ekrany. Nie trzeba ładnie rysować. Proszę narysować przyciski i miejsca, których chce Pani/Pan dotykać.”
+\end{quote}
+
+\textbf{Przebieg (ok. 45 min).}
+\begin{enumerate}[leftmargin=*,nosep]
+  \item Wprowadzenie i przypomnienie celu aplikacji (5 min).
+  \item Rysowanie ekranów (25--30 min).
+  \item „Przeklikanie” prototypu: uczestnik pokazuje, co dotyka, a moderator przekłada kartki tak, jak zrobiłby to telefon (10 min).
+  \item Zapisanie zasad interakcji omówionych podczas przeklikania.
+\end{enumerate}
+
+Każdy uczestnik narysował trzy ekrany. Zdjęcia prototypów zamieszczono na stronach w orientacji poziomej.
+
+% ---------------------------------------------------------------------
+\subsection{Prototyp U1 -- persona rodzica}
+
+{\small
+\begin{xltabular}{\textwidth}{@{}L{3.0cm}Y@{}}
+\toprule
+Materiały & kartka w kropki, ołówek \\
+Ekran 1: Moje przepisy & Podkreślony tytuł „MOJE PRZEPISY”, pod nim owalny przycisk „Szukaj”. Lista nazw przepisów w punktach, jak w zeszycie: Pierogi, Sernik, Kotlety mielone. Na dole owalny przycisk „Dodaj +”. \\
+Ekran 2: Pierogi ruskie & Tytuł z nazwą dania, sekcja „Składniki” z ilościami (mąka 500 g, ziemniaki 1 kg, twaróg 0,5 kg, cebula 2 szt.), sekcja „Przepis” z treścią zaznaczoną falkami. Na dole owalny przycisk „Dodaj do listy”. \\
+Ekran 3: Zakupy & Nagłówek „ZAKUPY na…” z miejscem na termin zakupów. Produkty z kwadratami do odhaczania: mąka (odhaczona), twaróg, cebula, śmietana. Na dole podkreślony przycisk „+ Dodaj”. \\
+Zasady interakcji & Dotknięcie nazwy na liście otwiera przepis. „Szukaj” prowadzi do wyszukiwania. „Dodaj +” dodaje nowy przepis. „Dodaj do listy” przenosi składniki przepisu na listę zakupów. Dotknięcie kwadratu oznacza produkt jako kupiony. „+ Dodaj” dopisuje produkt spoza przepisu. Wszystkie akcje to przyciski z napisami, bez ikon i gestów. \\
+Obserwacje & Prototyp odtwarza zeszyt z przepisami: kartka w kropki, lista w punktach, brak zdjęć i wartości odżywczych. Trzy ekrany tworzą jeden przepływ: przepis \ra{} lista zakupów. Na liście są składniki pierogów, ale bez ziemniaków, a śmietana jest dopisana. Oznacza to, że listę z przepisu trzeba móc poprawić: usunąć produkty, które są w domu, i dopisać inne. \\
+\bottomrule
+\end{xltabular}
+}
+
+\begin{landscape}
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{img/prototyp-u1.jpg}
+  \caption{Papierowy prototyp U1 (persona rodzica): moje przepisy, przepis na pierogi ruskie i lista zakupów}
+  \label{fig:u1}
+\end{figure}
+\end{landscape}
+
+% ---------------------------------------------------------------------
+\subsection{Prototyp U2 -- persona rodzica}
+
+{\small
+\begin{xltabular}{\textwidth}{@{}L{3.0cm}Y@{}}
+\toprule
+Materiały & gładka kartka, niebieski długopis \\
+Ekran 1: Lista przepisów & Ikona lupy i pole wyszukiwania. Karty przepisów: kwadratowa miniatura z rysunkiem miski, „nazwa dania”, „czas przygot.”, „makro”. W prawym dolnym rogu okrągły przycisk „+”. \\
+Ekran 2: Przepisy (szczegóły dania) & Duży rysunek potrawy, nazwa dania, oceny w postaci pięciu gwiazdek, czas przygotowania, makro. Sekcja „Przepis” z numerowanymi krokami („1 krok”, „2 krok”\dots). \\
+Ekran 3: Lista zakupów & Produkty podzielone na działy oznaczone rysunkami: owoce (jabłko 1 szt., banan 5 szt., pomarańcza 8 szt.), mięso (filet z kurczaka 200 g, wołowina 800 g, nóżka z kurczaka 100 g), nabiał (mleko 500 g). Przy każdym produkcie pole do odhaczania i ilość. \\
+Zasady interakcji & Wpisanie tekstu w pole z lupą filtruje listę przepisów. Dotknięcie karty otwiera szczegóły dania. Okrągły „+” dodaje nowy przepis. Kroki przepisu czyta się po kolei według numerów. Na liście dotknięcie pola oznacza produkt jako kupiony. \\
+Obserwacje & U2 korzysta ze wzorców znanych z aplikacji mobilnych: karta z miniaturą, ikona lupy, okrągły przycisk „+”. Na karcie przepisu ważne są czas i makroskładniki, także dla rodzica. Oceny gwiazdkowe to nowy pomysł, którego nie ma w specyfikacji. Lista podzielona na działy sklepu z ilościami przy produktach odpowiada sobotnim zakupom w supermarkecie. Prototyp nie pokazuje, jak produkty trafiają na listę. \\
+\bottomrule
+\end{xltabular}
+}
+
+\begin{landscape}
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{img/prototyp-u2.jpg}
+  \caption{Papierowy prototyp U2 (persona rodzica): lista przepisów z wyszukiwarką, szczegóły dania z oceną i makroskładnikami oraz lista zakupów według działów}
+  \label{fig:u2}
+\end{figure}
+\end{landscape}
+
+% ---------------------------------------------------------------------
+\subsection{Prototyp U3 -- persona młodego dorosłego}
+
+{\small
+\begin{xltabular}{\textwidth}{@{}L{3.0cm}Y@{}}
+\toprule
+Materiały & gładka kartka, niebieski flamaster \\
+Ekran 1: wyszukiwanie & Owalne pole „Składniki”, pod nim owalne przyciski filtrów „kcal” i „białko”. Karty wyników z miniaturą, nazwą („Kurczak”) i wartościami „kcal | B 40 g | 25'”. \\
+Ekran 2: przepis & Prostokąt „Zdjęcie”, nazwa „Kurczak”, licznik porcji „$-$ 1 +”, sekcja „Składniki”. Na dole dwa przyciski: szeroki „Gotuj” i węższy „Koszyk”. \\
+Ekran 3: Lista & Produkty z polami do odhaczania: kurczak, jogurt (odhaczony i przekreślony), cukier. \\
+Zasady interakcji & Wpisanie składników w pole uruchamia wyszukiwanie, a przyciski „kcal” i „białko” zawężają wyniki. Dotknięcie karty otwiera przepis. „$-$” i „+” zmieniają liczbę porcji. „Koszyk” dodaje składniki przepisu do listy, a „Gotuj” rozpoczyna gotowanie. Odhaczony produkt zostaje przekreślony. \\
+Obserwacje & Punktem wyjścia jest to, co użytkownik ma w domu, a nie zbiór przepisów. Najważniejsze są liczby: kalorie, białko i czas, widoczne już na karcie wyniku. Licznik porcji zakłada przeliczanie ilości, którego nie ma w specyfikacji. Przycisk „Koszyk” łączy przepis z listą zakupów, a „Gotuj” sugeruje osobny tryb gotowania. \\
+\bottomrule
+\end{xltabular}
+}
+
+\begin{landscape}
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{img/prototyp-u3.jpg}
+  \caption{Papierowy prototyp U3 (persona młodego dorosłego): wyszukiwanie po składnikach z filtrami, przepis z licznikiem porcji oraz lista zakupów}
+  \label{fig:u3}
+\end{figure}
+\end{landscape}
+
+% ---------------------------------------------------------------------
+\subsection{Prototyp U4 -- persona młodego dorosłego}
+
+{\small
+\begin{xltabular}{\textwidth}{@{}L{3.0cm}Y@{}}
+\toprule
+Materiały & gładka kartka, czarny cienkopis \\
+Ekran 1: Mój tydzień & Tabela dni od PN do ND. Przy każdym dniu jedno lub kilka dań oddzielonych przecinkami; ostatnie dni są jeszcze puste („…”). Na dole przycisk „Wygeneruj listę zak.”. \\
+Ekran 2: Jajecznica & Nagłówek z nazwą dania. Sekcja wartości: kcal, białko, tłuszcze, węgle. Sekcja „składniki”: jajka, sól, pieprz. Sekcja „przygotowanie” z krokami 1--3. Na dole przycisk „Dodaj do tygodnia”. \\
+Ekran 3: Lista zakupów & Produkty z polami do odhaczania: jajka, sól, pieprz, „…”. Na dole przycisk „Wyczyść”. \\
+Zasady interakcji & „Dodaj do tygodnia” przypisuje przepis do dnia w „Moim tygodniu”. „Wygeneruj listę zak.” tworzy listę ze składników wszystkich zaplanowanych dań. Dotknięcie pola oznacza produkt jako kupiony, a „Wyczyść” opróżnia listę po zakupach. Każdy ekran ma nagłówek, treść i jeden przycisk akcji na dole. \\
+Obserwacje & Ekranem głównym jest plan tygodnia, co odpowiada wypowiedzi U4 z wywiadu („planuję na cały bieżący tydzień”). Plan obejmuje kilka posiłków dziennie, a nie tylko obiady. Na ekranie przepisu są pełne makroskładniki, a lista zawiera dokładnie składniki zaplanowanego dania, czyli powstaje automatycznie. U4 używa słowa „wygeneruj”, które w interfejsie zastąpiono słowami „Zrób listę zakupów”. \\
+\bottomrule
+\end{xltabular}
+}
+
+\begin{landscape}
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{img/prototyp-u4.jpg}
+  \caption{Papierowy prototyp U4 (persona młodego dorosłego): plan tygodnia, przepis z wartościami odżywczymi i lista zakupów}
+  \label{fig:u4}
+\end{figure}
+\end{landscape}
+
+% =====================================================================
+\section{Kluczowe elementy projektu ekranów i możliwości implementacji}
+\label{sec:dyskusja}
+
+\subsection{Porównanie prototypów}
+
+{\small
+\begin{xltabular}{\textwidth}{@{}L{2.4cm}YYYY@{}}
+\caption{Porównanie prototypów użytkowników}\label{tab:porownanie}\\
+\toprule
+Element & U1 (rodzic) & U2 (rodzic) & U3 (młody dorosły) & U4 (młody dorosły) \\
+\midrule
+\endfirsthead
+\toprule
+Element & U1 (rodzic) & U2 (rodzic) & U3 (młody dorosły) & U4 (młody dorosły) \\
+\midrule
+\endhead
+Ekran startowy & moje przepisy & lista przepisów & wyszukiwanie po składnikach & mój tydzień \\
+Wyszukiwanie & przycisk „Szukaj” & pole z ikoną lupy & pole „Składniki” i filtry kcal, białko & -- \\
+Lista przepisów & nazwy w punktach & karty: miniatura, nazwa, czas, makro & karty: miniatura, nazwa, kcal, białko, czas & -- \\
+Ekran przepisu & składniki z ilościami, opis & zdjęcie, oceny, czas, makro, numerowane kroki & zdjęcie, porcje $-$/$+$, składniki & kcal, B, T, W, składniki, numerowane kroki \\
+Plan posiłków & -- & -- & -- & tydzień PN--ND, kilka dań dziennie \\
+Przejście do listy & „Dodaj do listy” z przepisu & -- & „Koszyk” z przepisu & „Wygeneruj listę zak.” z planu \\
+Lista zakupów & odhaczanie, „+ Dodaj” & działy z rysunkami, ilości & odhaczanie z przekreśleniem & odhaczanie, „Wyczyść” \\
+Gotowanie & -- & kroki numerowane & przycisk „Gotuj” & kroki numerowane \\
+Sposób obsługi & przyciski z napisami & ikony (lupa, „+”) i karty & przyciski-filtry i przyciski z napisami & jeden przycisk akcji na dole ekranu \\
+\bottomrule
+\end{xltabular}
+}
+
+\textbf{Wnioski z porównania.}
+\begin{itemize}[leftmargin=*,nosep]
+  \item Trzech uczestników (U1, U3, U4) narysowało bezpośrednie przejście od przepisu albo planu do listy zakupów. Potwierdza to główny przepływ aplikacji: przepis \ra{} plan \ra{} lista.
+  \item Każdy uczestnik zaczyna od innego ekranu: rodzice od zbioru przepisów, U3 od wyszukiwania, U4 od planu tygodnia. Nie ma jednego „właściwego” ekranu startowego, dlatego dolny pasek daje równy dostęp do czterech obszarów, a aplikacja otwiera się na ostatnio używanej zakładce.
+  \item Wartości odżywcze pojawiają się w trzech prototypach (U2, U3, U4), także u rodzica. Czas i kalorie muszą być widoczne już na karcie przepisu.
+  \item Plan narysował tylko U4, i to dla kilku posiłków dziennie. Widok planu musi więc obsługiwać różne pory posiłków, które użytkownik wybiera w profilu, a nie tylko obiady.
+  \item Wszyscy uczestnicy narysowali listę zakupów z polami do odhaczania. Nikt nie narysował gestów: wszystkie akcje to przyciski lub ikony. Widoczne przyciski są więc podstawą obsługi, a gesty mogą być tylko skrótem.
+\end{itemize}
+
+\subsection{Weryfikacja metafor w prototypach}
+
+W prototypach sprawdzono, które metafory z rozdziału~\ref{sec:metafory} uczestnicy wymyślili sami, bez podpowiedzi.
+
+\begin{center}
+\captionof{table}{Metafory, które pojawiły się w prototypach}\label{tab:metafory-proto}
+{\small
+\begin{tabularx}{\textwidth}{@{}L{5.4cm}C{1.0cm}C{1.0cm}C{1.0cm}C{1.0cm}Y@{}}
+\toprule
+Metafora & U1 & U2 & U3 & U4 & Wniosek \\
+\midrule
+M1 Książka kucharska (własny zbiór przepisów) & \tak & \tak & & & potwierdzona u rodziców \\
+M2 Przekładki rodzajów dań & & & & & niepotwierdzona \\
+M3 Karta przepisu z miniaturą & & \tak & \tak & & potwierdzona \\
+M5 Lodówka (szukanie po składnikach) & & & \tak & & potwierdzona \\
+M6 Plan tygodnia przy dniach & & & & \tak & potwierdzona \\
+M7 Kartka z listą, odhaczanie & \tak & \tak & \tak & \tak & silnie potwierdzona \\
+M8 Alejki sklepu (działy) & & \tak & & & potwierdzona \\
+M9 Koszyk jako sekcja kupionych & & & & & niepotwierdzona \\
+M10 Gotowanie krok po kroku & & \tak & \tak & \tak & silnie potwierdzona \\
+M12 Lupa (wyszukiwanie) & & \tak & & & potwierdzona \\
+M14 Koszyk jako „dodaj na listę” & & & \tak & & potwierdzona \\
+M15 Serce (ulubione) & & & & & niepotwierdzona \\
+M16, M17 Czas i kalorie na karcie & & \tak & \tak & \tak & silnie potwierdzona \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+Najsilniej potwierdzone są kartka z listą do odhaczania, gotowanie krok po kroku oraz czas i kalorie na karcie przepisu. Koszyk pojawił się u U3, ale jako przycisk dodający składniki na listę (M14), a nie jako sekcja kupionych produktów (M9). Dlatego sekcja „W koszyku” będzie zwinięta, a kupione produkty zostaną przekreślone w miejscu, jak na kartce. Przekładki (M2) i serce (M15) nie pojawiły się w żadnym prototypie. U2 zamiast ulubionych narysowała oceny gwiazdkowe. Obie metafory zostają w projekcie, ale trzeba je sprawdzić w testach użyteczności.
+
+\subsection{Kluczowe elementy projektu ekranów}
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Dolny pasek z czterema zakładkami z podpisami} -- równy dostęp do książki, wyszukiwania, planu i listy, odpowiadający różnym ekranom startowym z prototypów. Aplikacja zapamiętuje ostatnią zakładkę.
+  \item \textbf{Wyszukiwanie po składnikach z filtrami jako przyciskami} -- pole „Co masz w lodówce?” zamienia wpisane składniki w żetony, a pod polem są szybkie wybory, np. kalorie, białko, czas (U3, U2, U1).
+  \item \textbf{Karta przepisu z najważniejszymi informacjami na początku} -- zdjęcie (U2, U3), czas i kalorie, makroskładniki (U2, U3, U4), liczba porcji (U3), składniki z ilościami i numerowane kroki (U1, U2, U4). Na dole trzy akcje: „Gotuję krok po kroku” (U3: „Gotuj”), „Na listę” (U1: „Dodaj do listy”, U3: „Koszyk”) i „Do planu” (U4: „Dodaj do tygodnia”).
+  \item \textbf{Plan tygodnia jako tabela dni} -- dni PN--ND w wierszach, kilka posiłków dziennie według pór wybranych w profilu, przycisk „Zrób listę zakupów” na dole ekranu (U4).
+  \item \textbf{Lista zakupów jak kartka w sklepie} -- pola do odhaczania i przekreślenie (U1--U4), działy sklepu z ikonami i ilości przy produktach (U2), dopisywanie produktów (U1: „+ Dodaj”), czyszczenie listy po zakupach z możliwością cofnięcia (U4: „Wyczyść”).
+  \item \textbf{Tryb „Gotuję”} -- jedna strona na krok z numerem kroku, rozwinięcie numerowanych kroków z prototypów U2 i U4 oraz przycisku „Gotuj” z prototypu U3. Ekran nie gaśnie, a przy kroku są potrzebne ilości.
+  \item \textbf{Opisane przyciski i jedna główna akcja na ekranie} -- U1, U3 i U4 używali przycisków z napisami, a U4 umieszczał jeden przycisk akcji na dole każdego ekranu. Ikony (lupa, „+” u U2) zawsze mają podpis. Do tego duży tekst, kontrast co najmniej 4,5:1 i skalowanie czcionki (persona seniora).
+\end{enumerate}
+
+\subsection{Możliwości implementacji prototypów użytkowników}
+
+Każdy pomysł z prototypów oceniono pod kątem technologii ze specyfikacji: aplikacja w React Native z Expo i React Native Paper, nawigacja React Navigation, dane przez TanStack Query, backend Spring Boot z PostgreSQL. Nakład: N -- niski (komponenty gotowe w bibliotekach), Ś -- średni (nowa logika w aplikacji lub w API), W -- wysoki (nowa integracja lub moduł).
+
+{\small
+\begin{xltabular}{\textwidth}{@{}L{3.2cm}L{1.1cm}YC{0.9cm}L{2.2cm}@{}}
+\caption{Możliwości implementacji pomysłów z prototypów}\label{tab:implementacja}\\
+\toprule
+Pomysł & Autor & Sposób realizacji & Nakład & Decyzja \\
+\midrule
+\endfirsthead
+\toprule
+Pomysł & Autor & Sposób realizacji & Nakład & Decyzja \\
+\midrule
+\endhead
+Lista przepisów z wyszukiwaniem & U1, U2 & \texttt{FlatList} z komponentem \texttt{Searchbar} z React Native Paper; filtrowanie po nazwie w API. & N & przyjęte \\
+Karty z miniaturą, czasem i makro & U2, U3 & Komponent \texttt{Card} z miniaturą i dwoma wierszami informacji; dane z pól przepisu. & N & przyjęte \\
+Okrągły przycisk „+” do dodania przepisu & U1, U2 & \texttt{FAB} z React Native Paper w wersji rozszerzonej, z podpisem „Dopisz przepis”, a nie samym „+”. & N & zmienione (dodany podpis) \\
+Wyszukiwanie po składnikach & U3 & Pole zamieniające wpisy w żetony (\texttt{Chip}). W API zapytanie Spring Data JPA łączące przepisy ze składnikami, z wyszukiwaniem pełnotekstowym PostgreSQL. & Ś & przyjęte \\
+Filtry „kcal” i „białko” jako przyciski & U3 & Przyciski \texttt{Chip} z progiem (np. „poniżej 600 kcal”, „białko 30 g+”), przekazywane jako parametry zapytania do API. & N & przyjęte \\
+Zdjęcie dania & U2, U3 & Dodanie zdjęcia przez autora przepisu (\texttt{expo-image-picker}) i zapis pliku na serwerze. Gdy zdjęcia brak, wyświetla się ikona rodzaju dania. & Ś & przyjęte (zdjęcie opcjonalne) \\
+Oceny gwiazdkowe & U2 & Tabela ocen w PostgreSQL i średnia liczona w API. Wymaga ochrony przed nadużyciami, a specyfikacja zakłada bibliotekę bez moderacji. & Ś & do rozważenia w kolejnej wersji \\
+Wartości odżywcze na ekranie przepisu & U2, U3, U4 & Komponent z czterema wartościami (kcal, białko, tłuszcze, węglowodany); pola opcjonalne w formularzu przepisu. & N & przyjęte \\
+Licznik porcji $-$/$+$ & U3 & Mnożenie ilości liczbowych po stronie aplikacji; nie dotyczy ilości opisowych („szczypta”). Funkcja wykracza poza zakres specyfikacji. & Ś & do rozważenia w kolejnej wersji \\
+„Dodaj do listy” -- wszystkie składniki przepisu & U1 & Żądanie \texttt{POST} do API listy zakupów; \texttt{useMutation} z TanStack Query i komunikat „Dodano 4 produkty -- Cofnij”. & N & przyjęte \\
+„Koszyk” na ekranie przepisu & U3 & To samo działanie co „Dodaj do listy”, jako przycisk z ikoną koszyka i podpisem „Na listę”. & N & przyjęte (połączone z pomysłem U1) \\
+„Gotuj” -- osobny tryb gotowania & U3 & Ekran W8: \texttt{react-native-pager-view} (strona na krok), przyciski „Wstecz” i „Dalej”, \texttt{expo-keep-awake}. & N & przyjęte \\
+Numerowane kroki przepisu & U2, U4 & Kroki zapisane w bazie z numerem kolejności; ta sama lista zasila tryb gotowania. & N & przyjęte \\
+„Mój tydzień” -- tabela dni z kilkoma daniami & U4 & \texttt{SectionList}: dzień jako sekcja, pory posiłków jako wiersze; dane planu z API dla zakresu dat. & N & przyjęte (W6 z porami posiłków) \\
+„Dodaj do tygodnia” z ekranu przepisu & U4 & Okno wyboru dnia i pory posiłku, zapis w planie przez API. & N & przyjęte \\
+„Wygeneruj listę zak.” z planu & U4 & Endpoint w Spring Boot sumujący składniki zaplanowanych dań po nazwie i jednostce. & Ś & zmienione (etykieta „Zrób listę zakupów”) \\
+Działy sklepu z rysunkami & U2 & Słownik produktów z przypisanym działem w PostgreSQL; widok \texttt{SectionList}; ikony działów z zestawu Material Design Icons. & Ś & przyjęte \\
+Ilości przy produktach & U2 & Suma ilości o zgodnych jednostkach; ilości w różnych jednostkach w jednym wierszu. & Ś & przyjęte \\
+„+ Dodaj” -- dopisanie produktu & U1 & Pole tekstowe na dole listy z podpowiedziami nazw produktów. & N & przyjęte \\
+Odhaczanie i przekreślenie & U1--U4 & \texttt{Checkbox.Item} z przekreśleniem tekstu; zmiana zapisywana przez API. & N & przyjęte \\
+„Wyczyść” listę & U4 & Usunięcie listy przez API, poprzedzone pytaniem i z komunikatem „Lista wyczyszczona -- Cofnij”. & N & zmienione (potwierdzenie i cofnięcie) \\
+\bottomrule
+\end{xltabular}
+}
+
+\textbf{Podsumowanie oceny.} Z 21 pomysłów 16 przyjęto, 3 zmieniono (podpis przy przycisku „+”, etykieta „Zrób listę zakupów”, czyszczenie listy z potwierdzeniem i cofnięciem), a 2 odłożono do kolejnej wersji, bo wykraczają poza zakres specyfikacji (oceny gwiazdkowe, przeliczanie porcji). Żadnego pomysłu nie trzeba było odrzucić. Większość wymaga niskiego nakładu, bo opiera się na gotowych komponentach React Native Paper i bibliotekach Expo. Średniego nakładu wymagają funkcje z nową logiką w API: wyszukiwanie po składnikach, zdjęcia, sumowanie listy z planu i działy sklepu.
+
+\subsection{Wnioski}
+
+\begin{enumerate}[leftmargin=*]
+  \item Język użytkowników pochodzi z domowej kuchni i papieru, dlatego interfejs zastępuje terminy techniczne słowami użytkowników: „Plan tygodnia” zamiast „Planer”, „Od innych” zamiast „Publiczna biblioteka”, „Zrób listę zakupów” zamiast „Generuj listę”.
+  \item Zaproponowano 18 metafor, w tym 8 ikon (44\%). W prototypach najsilniej potwierdziły się kartka z listą do odhaczania, gotowanie krok po kroku oraz czas i kalorie na karcie przepisu. Przekładki, serce i koszyk jako sekcja kupionych nie pojawiły się i wymagają sprawdzenia w testach.
+  \item Prototypy różnią się ekranem startowym: rodzice zaczynają od zbioru przepisów, młodzi dorośli od wyszukiwania albo planu tygodnia. Projekt daje równy dostęp do wszystkich obszarów przez dolny pasek zakładek.
+  \item Wszyscy uczestnicy posługiwali się przyciskami, a nikt nie narysował gestów. Każda akcja w aplikacji ma widoczny, opisany przycisk, a gesty są tylko skrótami.
+  \item Prototypy wskazały poprawkę w widokach: plan tygodnia musi obsługiwać kilka posiłków dziennie (U4), a nie tylko obiady. Ekran przepisu musi mieć trzy wyraźne akcje: gotowanie, dodanie na listę i dodanie do planu.
+  \item Wszystkie pomysły użytkowników da się zrealizować w przyjętej technologii przy niskim lub średnim nakładzie. Dwa z nich (oceny i przeliczanie porcji) odłożono do kolejnej wersji. Następnym krokiem jest klikalny prototyp w Figmie na podstawie widoków W1--W9.
+\end{enumerate}
+
+\end{document}
