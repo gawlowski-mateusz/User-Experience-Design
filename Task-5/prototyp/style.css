@@ -1,0 +1,332 @@
+/* RecipeBox – makieta elektroniczna (prototyp klikalny)
+   Paleta i zasady z zadania 4: akcent terakota, tło kart w odcieniu papieru,
+   karteczki planu w kolorze jasnożółtym, pola dotyku min. 48 px. */
+
+:root {
+  --acc: #A8432C;
+  --acc-d: #8C3622;
+  --acc-l: #F6E3DC;
+  --ink: #222222;
+  --mute: #6B6B6B;
+  --card: #F4F1EC;
+  --line: #D6D0C7;
+  --note: #FFF3B0;
+  --note-b: #E9D98A;
+  --ok: #2E7D32;
+  --err: #B3261E;
+  --info-bg: #E6EEF7;
+  --info: #2F5D8A;
+  --bg: #FFFFFF;
+  --nav-bg: #FBFAF8;
+  --fs: 16px;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  font-family: Roboto, "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: var(--fs);
+  color: var(--ink);
+  background: #3A3632;
+}
+
+body { display: flex; align-items: center; justify-content: center; }
+
+.phone {
+  position: relative;
+  width: 390px;
+  height: 844px;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+@media (min-width: 520px) {
+  .phone { border-radius: 36px; box-shadow: 0 0 0 10px #1E1C1A, 0 20px 60px rgba(0,0,0,.5); }
+}
+@media (max-width: 519px) {
+  body { background: var(--bg); }
+  .phone { width: 100vw; height: 100vh; }
+}
+
+.phone.duze .ekran { zoom: 1.18; }
+
+/* tryb do zrzutów ekranu: telefon 390 × 844 px w lewym górnym rogu */
+body.zrzut { display: block; background: #fff; }
+body.zrzut .phone { width: 390px; height: 844px; border-radius: 0; box-shadow: none; }
+
+/* ------------------------------------------------ pasek stanu */
+.status {
+  height: 28px; flex: 0 0 28px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px; font-size: 13px; font-weight: 600; color: var(--ink);
+}
+.status .ikony { display: flex; gap: 6px; align-items: center; }
+
+/* ------------------------------------------------ ekran */
+.ekran { position: relative; flex: 1; overflow-y: auto; overflow-x: hidden; }
+.ekran::-webkit-scrollbar { width: 0; }
+
+.appbar {
+  position: sticky; top: 0; z-index: 5;
+  min-height: 56px; display: flex; align-items: center; gap: 4px;
+  padding: 4px 8px 4px 12px; background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.appbar h1 { flex: 1; margin: 0 4px; font-size: 21px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.appbar .sub { display: block; font-size: 13px; font-weight: 400; color: var(--mute); }
+
+.ikbtn {
+  width: 44px; height: 44px; border: 0; background: none; border-radius: 22px;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--ink); cursor: pointer;
+}
+.ikbtn:active { background: var(--card); }
+.avatar {
+  width: 40px; height: 40px; border-radius: 20px; border: 2px solid var(--acc);
+  background: var(--acc-l); color: var(--acc); font-weight: 700; font-size: 16px; cursor: pointer;
+}
+
+.tresc { padding: 12px 16px 24px; }
+.tresc.z-nav { padding-bottom: 96px; }
+
+/* ------------------------------------------------ dolny pasek zakładek */
+.nav {
+  flex: 0 0 72px; height: 72px; display: flex; border-top: 1px solid var(--line);
+  background: var(--nav-bg); padding-bottom: 6px;
+}
+.nav button {
+  flex: 1; border: 0; background: none; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 3px; font-size: 13px; color: var(--mute); cursor: pointer; font-family: inherit;
+}
+.nav .pill { width: 60px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; }
+.nav button.akt { color: var(--acc); font-weight: 700; }
+.nav button.akt .pill { background: var(--acc-l); }
+
+/* ------------------------------------------------ przyciski */
+.btn {
+  min-height: 48px; padding: 0 20px; border-radius: 24px; border: 0; cursor: pointer;
+  font-family: inherit; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center;
+  justify-content: center; gap: 8px; width: 100%;
+}
+.btn.pelny { background: var(--acc); color: #fff; }
+.btn.pelny:active { background: var(--acc-d); }
+.btn.kontur { background: #fff; color: var(--acc); border: 1.5px solid var(--acc); }
+.btn.tekst { background: none; color: var(--acc); width: auto; padding: 0 8px; }
+.btn.maly { min-height: 40px; font-size: 14px; padding: 0 14px; }
+.btn:disabled { opacity: .45; }
+.rzad { display: flex; gap: 10px; }
+.rzad > * { flex: 1; }
+
+.fab {
+  position: absolute; right: 16px; bottom: 88px; z-index: 6; width: auto; padding: 0 22px;
+  box-shadow: 0 4px 12px rgba(0,0,0,.25);
+}
+
+/* ------------------------------------------------ żetony i przekładki */
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 10px; }
+.chips::-webkit-scrollbar { height: 0; }
+.chip {
+  flex: 0 0 auto; min-height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid var(--line);
+  background: #fff; color: var(--ink); font-family: inherit; font-size: 14px; display: inline-flex;
+  align-items: center; gap: 6px; cursor: pointer;
+}
+.chip.akt { background: var(--acc-l); border-color: var(--acc); color: var(--acc); font-weight: 600; }
+.chip .x { font-size: 16px; line-height: 1; margin-left: 2px; }
+.chip .kropka { width: 10px; height: 10px; border-radius: 5px; display: inline-block; }
+
+.segment { display: flex; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; margin: 4px 0 12px; }
+.segment button {
+  flex: 1; min-height: 40px; border: 0; border-right: 1px solid var(--line); background: #fff;
+  font-family: inherit; font-size: 14px; color: var(--ink); cursor: pointer;
+}
+.segment button:last-child { border-right: 0; }
+.segment button.akt { background: var(--acc-l); color: var(--acc); font-weight: 700; }
+
+/* ------------------------------------------------ karty przepisów */
+.karta {
+  display: flex; gap: 12px; align-items: center; padding: 10px; margin-bottom: 10px;
+  background: var(--card); border-radius: 12px; cursor: pointer; min-height: 76px;
+}
+.mini {
+  flex: 0 0 56px; height: 56px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+}
+.karta .opis { flex: 1; min-width: 0; }
+.karta .nazwa { font-weight: 700; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meta { display: flex; align-items: center; gap: 4px; color: var(--mute); font-size: 14px; margin-top: 4px; flex-wrap: wrap; }
+.meta .sep { margin: 0 2px; }
+.znaczek { font-size: 12px; padding: 2px 8px; border-radius: 10px; background: var(--info-bg); color: var(--info); margin-left: 6px; }
+.znaczek.moje { background: var(--acc-l); color: var(--acc); }
+
+/* ------------------------------------------------ pola formularzy */
+.pole { margin-bottom: 14px; }
+.pole label, .etykieta { display: block; font-size: 14px; color: var(--mute); margin-bottom: 6px; }
+.input {
+  width: 100%; min-height: 48px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px;
+  font-family: inherit; font-size: 16px; color: var(--ink); background: #fff;
+}
+.input:focus, textarea:focus { outline: 2px solid var(--acc); border-color: transparent; }
+textarea.input { padding: 10px 12px; min-height: 120px; line-height: 1.45; resize: none; }
+.input.notatka { background: var(--note); border-color: var(--note-b); }
+.blad { color: var(--err); font-size: 14px; margin-top: 4px; }
+.wymogi { list-style: none; padding: 0; margin: 8px 0 0; font-size: 14px; color: var(--mute); }
+.wymogi li { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.wymogi li.ok { color: var(--ok); }
+.haslo { position: relative; }
+.haslo .ikbtn { position: absolute; right: 2px; top: 2px; }
+.rozpoznane { font-size: 13px; color: var(--mute); margin: 3px 0 8px 4px; }
+.rozpoznane b { color: var(--ink); font-weight: 600; }
+
+.szukajka {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 52px; padding: 6px 12px;
+  background: var(--card); border-radius: 26px; margin-bottom: 10px;
+}
+.szukajka input { flex: 1; min-width: 120px; border: 0; background: none; font-family: inherit; font-size: 16px; outline: none; min-height: 36px; }
+
+/* ------------------------------------------------ przepis */
+.zdjecie {
+  height: 170px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+  margin-bottom: 12px;
+}
+.meta-duze { display: flex; gap: 16px; align-items: center; font-size: 15px; margin-bottom: 12px; flex-wrap: wrap; }
+.meta-duze span { display: inline-flex; align-items: center; gap: 5px; }
+.autor {
+  display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: var(--info-bg);
+  margin-bottom: 12px; font-size: 15px;
+}
+.rozwin {
+  width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; border: 0;
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: none; font-family: inherit;
+  font-size: 16px; color: var(--ink); cursor: pointer; padding: 0 2px; margin-bottom: 8px;
+}
+.btw { display: flex; gap: 8px; margin: 4px 0 12px; }
+.btw div { flex: 1; background: var(--card); border-radius: 10px; padding: 8px; text-align: center; font-size: 13px; color: var(--mute); }
+.btw b { display: block; font-size: 18px; color: var(--ink); }
+h2 { font-size: 18px; margin: 16px 0 8px; }
+.skladnik { display: flex; align-items: center; min-height: 48px; border-bottom: 1px solid var(--line); gap: 8px; }
+.skladnik .n { flex: 1; }
+.skladnik .q { color: var(--mute); }
+.kroki { padding-left: 22px; margin: 0; }
+.kroki li { margin-bottom: 8px; line-height: 1.4; }
+.akcje {
+  position: sticky; bottom: 0; z-index: 4; background: rgba(255,255,255,.97); padding: 10px 16px 14px;
+  border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px;
+}
+
+/* ------------------------------------------------ plan */
+.zakres { display: flex; align-items: center; justify-content: space-between; margin: 0 0 4px; }
+.zakres .t { text-align: center; font-weight: 700; font-size: 16px; }
+.zakres .t small { display: block; font-weight: 400; color: var(--mute); font-size: 13px; }
+.dzien { margin-top: 12px; }
+.dzien h3 { font-size: 15px; margin: 0 0 6px; color: var(--ink); }
+.dzien h3 .dzis { color: var(--acc); font-weight: 700; margin-left: 6px; }
+.pora { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.pora .p { flex: 0 0 86px; font-size: 13px; color: var(--mute); }
+.kartka {
+  flex: 1; min-height: 44px; display: flex; align-items: center; padding: 0 4px 0 12px; border-radius: 6px;
+  background: var(--note); border: 1px solid var(--note-b); font-size: 15px; cursor: pointer;
+}
+.kartka .n { flex: 1; }
+.kartka .ikbtn { width: 36px; height: 36px; }
+.dodaj-pora {
+  flex: 1; min-height: 44px; border: 1px dashed var(--line); border-radius: 6px; background: #fff; color: var(--acc);
+  font-family: inherit; font-size: 15px; text-align: left; padding: 0 12px; cursor: pointer;
+}
+
+/* ------------------------------------------------ lista zakupów */
+.dzial { margin-top: 14px; }
+.dzial h3 { display: flex; align-items: center; gap: 8px; font-size: 15px; margin: 0 0 2px; color: var(--acc); }
+.produkt {
+  display: flex; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1px solid var(--line); cursor: pointer;
+}
+.produkt .pole-wyb {
+  flex: 0 0 24px; height: 24px; border: 2px solid var(--ink); border-radius: 4px; display: flex;
+  align-items: center; justify-content: center; color: #fff;
+}
+.produkt.on .pole-wyb { background: var(--acc); border-color: var(--acc); }
+.produkt .n { flex: 1; }
+.produkt .q { color: var(--mute); font-size: 14px; text-align: right; }
+.produkt .zrodla { display: block; font-size: 12px; color: var(--mute); }
+.produkt.kupione .n, .produkt.kupione .q { text-decoration: line-through; color: #9A948C; }
+.licznik { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--mute); }
+.dopisz {
+  position: sticky; bottom: 0; z-index: 4; background: #fff; padding: 10px 16px; border-top: 1px solid var(--line);
+}
+.podpowiedzi { border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; background: #fff; }
+.podpowiedzi button { display: block; width: 100%; min-height: 44px; text-align: left; border: 0; background: none; padding: 0 12px; font-family: inherit; font-size: 15px; cursor: pointer; }
+
+/* ------------------------------------------------ gotowanie */
+.gotuje { display: flex; flex-direction: column; height: 100%; }
+.gotuje .gora { padding: 8px 16px 0; }
+.postep { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin: 6px 0 4px; }
+.postep div { height: 100%; background: var(--acc); }
+.nr { color: var(--acc); font-weight: 700; font-size: 16px; }
+.krok-tekst { font-size: 26px; font-weight: 700; line-height: 1.3; padding: 18px 16px 8px; }
+.potrzebne { margin: 8px 16px; padding: 12px 14px; background: var(--card); border-radius: 12px; }
+.potrzebne .etykieta { margin-bottom: 4px; }
+.potrzebne div { font-size: 20px; font-weight: 700; margin: 2px 0; }
+.gotuje .dol { margin-top: auto; padding: 10px 16px 16px; }
+.wskazowka { text-align: center; font-size: 13px; color: var(--mute); margin-bottom: 10px; }
+.gotuje .rzad .btn { min-height: 64px; font-size: 20px; }
+.gotuje .rzad .btn.kontur { flex: 0 0 36%; }
+.minutnik-chip { display: inline-flex; align-items: center; gap: 4px; background: var(--acc-l); color: var(--acc); border-radius: 16px; padding: 4px 10px; font-weight: 700; font-size: 14px; }
+.koniec { text-align: center; padding: 60px 24px; }
+.koniec h2 { font-size: 30px; }
+
+/* ------------------------------------------------ puste stany, okna, komunikaty */
+.pusty { text-align: center; padding: 36px 16px; color: var(--mute); }
+.pusty .ik { width: 88px; height: 88px; border-radius: 44px; background: var(--card); margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; }
+.pusty h2 { color: var(--ink); }
+.pusty .btn { margin-top: 10px; }
+
+.zaslona { position: absolute; inset: 0; background: rgba(0,0,0,.38); z-index: 20; display: flex; align-items: flex-end; }
+.zaslona.srodek { align-items: center; justify-content: center; }
+.arkusz {
+  width: 100%; max-height: 88%; background: #fff; border-radius: 20px 20px 0 0; display: flex; flex-direction: column;
+}
+.arkusz .uchwyt { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 8px auto 4px; }
+.arkusz .naglowek { padding: 6px 16px 8px; border-bottom: 1px solid var(--line); }
+.arkusz .naglowek h2 { margin: 4px 0 2px; }
+.arkusz .naglowek small { color: var(--mute); }
+.arkusz .przewijane { overflow-y: auto; padding: 4px 16px 16px; }
+.okno { width: 330px; background: #fff; border-radius: 24px; padding: 20px; }
+.okno h2 { margin-top: 0; }
+.okno p { color: var(--mute); margin-top: 0; }
+.radio { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; font-size: 15px; }
+.radio .kolo { width: 20px; height: 20px; border-radius: 10px; border: 2px solid var(--ink); display: flex; align-items: center; justify-content: center; }
+.radio.on .kolo { border-color: var(--acc); }
+.radio.on .kolo::after { content: ""; width: 10px; height: 10px; border-radius: 5px; background: var(--acc); }
+.okno .przyciski { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.okno .przyciski .btn { width: auto; }
+.wybor { display: flex; align-items: center; gap: 10px; min-height: 52px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.wybor .n { flex: 1; }
+.sekcja-t { font-size: 13px; color: var(--mute); text-transform: uppercase; letter-spacing: .04em; margin: 14px 0 4px; }
+
+.menu {
+  position: absolute; z-index: 30; background: #fff; border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.25);
+  min-width: 190px; padding: 6px 0;
+}
+.menu button { display: block; width: 100%; min-height: 44px; text-align: left; padding: 0 16px; border: 0; background: none; font-family: inherit; font-size: 15px; cursor: pointer; }
+.menu button.czerw { color: var(--err); }
+
+.toast {
+  position: absolute; left: 12px; right: 12px; bottom: 84px; z-index: 40; background: #2B2B2B; color: #fff;
+  border-radius: 10px; min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 16px; font-size: 15px;
+}
+.toast .t { flex: 1; }
+.toast button { border: 0; background: none; color: #FFB59C; font-weight: 700; font-family: inherit; font-size: 15px; min-height: 40px; padding: 0 10px; cursor: pointer; }
+.toast.bez-nav { bottom: 16px; }
+
+.start { display: flex; flex-direction: column; height: 100%; padding: 0 24px 28px; }
+.start .logo { margin: 90px auto 18px; width: 112px; height: 112px; border-radius: 56px; background: var(--acc-l); border: 2px solid var(--acc); display: flex; align-items: center; justify-content: center; }
+.start h1 { text-align: center; font-size: 32px; margin: 8px 0; }
+.start p { text-align: center; color: var(--mute); font-size: 16px; line-height: 1.4; margin: 0; }
+.start .dol { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+.lacze { background: none; border: 0; color: var(--acc); font-family: inherit; font-size: 15px; text-decoration: underline; cursor: pointer; padding: 8px 0; }
+.ustawienie { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.ustawienie h3 { margin: 0 0 8px; font-size: 16px; }
+.pole-zaznacz { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; font-size: 15px; }
+.pole-zaznacz .pole-wyb { width: 22px; height: 22px; border: 2px solid var(--ink); border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #fff; }
+.pole-zaznacz.on .pole-wyb { background: var(--acc); border-color: var(--acc); }

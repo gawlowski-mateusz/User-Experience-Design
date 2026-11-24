@@ -1,0 +1,834 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xltabular}
+\usepackage{enumitem}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\renewcommand{\arraystretch}{1.22}
+\captionsetup{font=small,labelfont=bf}
+\captionsetup[table]{position=top}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% Oznaczenia w przeglądzie kognitywnym
+\definecolor{cwok}{RGB}{0,120,40}
+\definecolor{cwbad}{RGB}{185,0,0}
+\definecolor{cwmid}{RGB}{200,120,0}
+\newcommand{\cwT}{\textcolor{cwok}{\ensuremath{\checkmark}}}
+\newcommand{\cwN}{\textcolor{cwbad}{\ensuremath{\times}}}
+\newcommand{\cwC}{\textcolor{cwmid}{\ensuremath{\sim}}}
+\newcommand{\ra}{\ensuremath{\rightarrow}}
+\newcommand{\menu}{\ensuremath{\vdots}}
+\newcommand{\cwhead}{Nr & Akcja w makiecie & Q1 & Q2 & Q3 & Q4 & Uzasadnienie / problem \\}
+\newcolumntype{W}{@{}L{0.6cm}L{4.4cm}C{0.45cm}C{0.45cm}C{0.45cm}C{0.45cm}Y@{}}
+
+% Listy GOMS
+\newlist{goms}{itemize}{4}
+\setlist[goms]{label={},leftmargin=1.3em,itemsep=0pt,topsep=1pt,parsep=0pt}
+\newcommand{\gcel}[1]{\textbf{#1}}
+\newcommand{\gmet}[1]{\textsc{#1}}
+\newcommand{\greg}[1]{\textit{#1}}
+
+\begin{document}
+
+% ---------------------------------------------------------------------
+\begin{center}
+  {\LARGE\bfseries RecipeBox -- ocena użyteczności makiety elektronicznej\par}
+  \vspace{0.4em}
+  {\normalsize Projektowanie doświadczeń użytkownika -- zadanie 5\par}
+  {\normalsize Mateusz Gawłowski, Filip Zmyślony\par}
+\end{center}
+
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section*{Wprowadzenie}
+\addcontentsline{toc}{section}{Wprowadzenie}
+
+Dokument zawiera rozwiązanie zadania 5 dla projektu RecipeBox -- mobilnej aplikacji do przechowywania przepisów, planowania posiłków i przygotowywania list zakupów. Zadanie 4 zakończyło się projektem widoków W1--W9, metaforami M1--M18 i decyzjami wynikającymi z papierowych prototypów użytkowników. Kolejnym krokiem było przygotowanie klikalnej makiety na podstawie tych widoków i jej ocena.
+
+Dokument odpowiada kolejno na punkty zadania:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item elektroniczna makieta interfejsu -- wstępna wersja aplikacji z działającą częścią funkcjonalności (rozdz.~\ref{sec:makieta});
+  \item ocena makiety metodami przeglądu kognitywnego, GOMS i KLM/TLM (rozdz.~\ref{sec:ocena});
+  \item potencjalne problemy użyteczności, analiza wyników i propozycje poprawek (rozdz.~\ref{sec:problemy}).
+\end{enumerate}
+
+Ocena jest prowadzona z perspektywy person z zadań 3 i 4: \textbf{persony rodzica}, \textbf{persony młodego dorosłego (studenta)} oraz uzupełniającej \textbf{persony seniora}. Oznaczenia przypadków użycia (PU1--PU7), funkcjonalności (F1--F7), widoków (W1--W9) i metafor (M1--M18) pochodzą z poprzednich zadań.
+
+% =====================================================================
+\section{Makieta elektroniczna}
+\label{sec:makieta}
+
+\subsection{Forma makiety i sposób uruchomienia}
+
+Makieta jest klikalnym prototypem przygotowanym w HTML, CSS i JavaScript (folder \texttt{prototyp/}). Działa w przeglądarce bez instalacji: wystarczy otworzyć plik \texttt{prototyp/index.html}. Na komputerze aplikacja wyświetla się w ramce telefonu o rozmiarze 390 $\times$ 844 px, a na telefonie zajmuje cały ekran.
+
+Zamiast statycznych ekranów w programie graficznym wybrano wstępną wersję aplikacji, ponieważ najważniejsze zadania RecipeBox zależą od działania, a nie tylko od wyglądu: wyszukiwanie po składnikach, sumowanie listy zakupów z planu czy minutnik w trybie gotowania. Makieta odwzorowuje komponenty Material Design 3, z których korzysta React Native Paper (pasek zakładek, karty, przyciski, żetony, okna dialogowe, komunikaty z akcją „Cofnij”). Kolory, pola dotyku i zasady widoków pochodzą z zadania 4: akcent terakotowy \#A8432C, tło kart \#F4F1EC, karteczki planu \#FFF3B0, pola dotyku co najmniej 44--48 px.
+
+Makieta działa na danych przykładowych zapisanych w pliku \texttt{dane.js}:
+\begin{itemize}[leftmargin=*,nosep]
+  \item konto testowe z 12 przepisami w „Mojej książce” (w tym 5 ulubionych) oraz 7 przepisów od innych użytkowników;
+  \item słownik produktów z przypisanymi działami sklepu, używany do grupowania listy i podpowiedzi;
+  \item stała data -- niedziela 22 listopada 2026 r. -- aby scenariusz planowania tygodnia był powtarzalny.
+\end{itemize}
+Zmiany wprowadzane w makiecie (nowe przepisy, plan, lista) są przechowywane w pamięci przeglądarki do jej odświeżenia. Makieta nie łączy się z serwerem. Wywołania API, które w aplikacji wykona Spring Boot, są zastąpione funkcjami działającymi na danych przykładowych.
+
+Makieta ma dwa warianty. Wariant \textbf{v1} jest oceniany w rozdziale~\ref{sec:ocena}. Wariant \textbf{v2}, uruchamiany dopiskiem \texttt{\#v=2} w adresie strony, zawiera wybrane poprawki z rozdziału~\ref{sec:problemy}.
+
+\subsection{Zakres funkcjonalny}
+
+{\small
+\begin{xltabular}{\textwidth}{@{}L{2.4cm}YL{4.0cm}@{}}
+\caption{Zakres funkcjonalny makiety (wariant v1)}\label{tab:zakres}\\
+\toprule
+Funkcjonalność & Co działa w makiecie & Uproszczenia \\
+\midrule
+\endfirsthead
+\toprule
+Funkcjonalność & Co działa w makiecie & Uproszczenia \\
+\midrule
+\endhead
+F1 Konto & Ekran startowy (W1), rejestracja z walidacją adresu e-mail i hasła, wymagania hasła odhaczane podczas pisania, przycisk „Pokaż hasło”, logowanie na konto testowe, profil (W9): pory posiłków w planie, wielkość liter, wylogowanie. & Logowanie przyjmuje dowolne dane; „Nie pamiętam hasła” wyświetla tylko komunikat. \\
+F2 Książka przepisów & Lista przepisów (W2) z przekładkami rodzajów dań i ulubionymi, karta przepisu (W3), dopisywanie przepisu (W4) z rozpoznawaniem linii składnika („3 łyżki mąki” \ra{} ilość, jednostka, produkt) i walidacją pól, usuwanie z możliwością cofnięcia. & Brak edycji i zdjęć -- zamiast zdjęć miniatury w kolorze rodzaju dania. \\
+F3 Biblioteka publiczna & Przepisy od innych z nazwą autora, przycisk „Przepisz do mojej książki”, kopia z informacją o pochodzeniu i skrótem „Otwórz”. & Wybór „Pokaż innym” jest zapisywany, ale przepis nie trafia do innych kont. \\
+F4 Wyszukiwanie & Pole wyszukiwania (W5) po nazwie i składnikach, żetony składników tworzone klawiszem Enter lub przecinkiem, szybkie filtry „do 30 min”, „do 600 kcal”, „białko 30 g+”, zakres „Wszystkie / Moje / Od innych”, wyniki odświeżane na bieżąco. & Wyszukiwanie odbywa się w przeglądarce. \\
+F5 Planer & Plan (W6) „najbliższe 7 dni” z porami posiłków wybranymi w profilu, dodawanie przepisu z sekcji „Ulubione” i „Wszystkie moje”, zmiana, przeniesienie na inny dzień i usunięcie z menu karteczki (z możliwością cofnięcia), dodawanie do planu z karty przepisu. & -- \\
+F6 Lista zakupów & Krok „Co masz w domu?” (W7a), sumowanie ilości z planu (różne jednostki w jednym wierszu, np. „4 szt. + 1 kg”), lista według działów sklepu (W7), odhaczanie z przekreśleniem, licznik „W koszyku”, dopisywanie z podpowiedziami, dodawanie składników z karty przepisu, czyszczenie listy z potwierdzeniem i cofnięciem. & Brak synchronizacji między urządzeniami i pracy bez internetu. \\
+F7 Tryb gotowania & Jeden krok na ekranie (W8), pasek postępu, ramka „Potrzebujesz” z ilościami, minutnik przy krokach z czasem, przyciski „Wstecz” i „Dalej” oraz przesunięcie palcem, ekran końcowy „Smacznego!” z dodaniem do ulubionych. & Blokada wygaszania ekranu jest tylko zasygnalizowana napisem. \\
+\bottomrule
+\end{xltabular}
+}
+
+\subsection{Ekrany makiety}
+
+Rysunki~\ref{fig:makieta1}--\ref{fig:makieta4} przedstawiają 16 ekranów wariantu v1. Zrzuty wykonano bezpośrednio z działającej makiety.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{img/makieta-1.png}
+  \caption{Konto i książka przepisów: ekran startowy, rejestracja z wymaganiami hasła, „Moja książka” z przekładkami i profil}
+  \label{fig:makieta1}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{img/makieta-2.png}
+  \caption{Dopisywanie przepisu (składniki rozpoznawane linijka po linijce, wybór widoczności) i wyszukiwanie: tekst wpisany ze spacją oraz żetony składników z filtrami}
+  \label{fig:makieta2}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{img/makieta-3.png}
+  \caption{Karta przepisu od innych z przyciskiem „Przepisz do mojej książki” oraz plan tygodnia z wyborem przepisu i przenoszeniem obiadu}
+  \label{fig:makieta3}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{img/makieta-4.png}
+  \caption{Zakupy i gotowanie: krok „Co masz w domu?”, lista według działów sklepu, tryb gotowania z ramką „Potrzebujesz” i minutnikiem}
+  \label{fig:makieta4}
+\end{figure}
+
+\subsection{Zmiany względem projektu z zadania 4}
+
+Przy budowie makiety uwzględniono wnioski z papierowych prototypów użytkowników:
+\begin{itemize}[leftmargin=*,nosep]
+  \item plan obsługuje kilka posiłków dziennie, a pory wybiera się w profilu (prototyp U4);
+  \item karta przepisu ma trzy akcje na dole ekranu: „Gotuję krok po kroku”, „Do planu” i „Na listę” (prototypy U1, U3, U4);
+  \item przed utworzeniem listy pojawia się krok „Co masz w domu?”, a pozycje z kilku przepisów są sumowane;
+  \item filtry „kcal” i „białko” są przyciskami pod polem wyszukiwania (prototyp U3);
+  \item lista ma działy sklepu z ikonami (prototyp U2) i może być wyczyszczona po zakupach z potwierdzeniem i cofnięciem (prototyp U4);
+  \item po ostatnim kroku gotowania można dodać przepis do ulubionych (prototyp U4);
+  \item przycisk dopisywania przepisu ma podpis „Dopisz przepis”, a nie sam znak „+”.
+\end{itemize}
+
+% =====================================================================
+\newpage
+\section{Ocena makiety}
+\label{sec:ocena}
+
+Makietę v1 oceniono trzema uzupełniającymi się metodami:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{przegląd kognitywny} -- czy użytkownik, który pierwszy raz widzi aplikację, odkryje i zrozumie kolejne akcje;
+  \item \textbf{GOMS} -- struktura zadań: cele, metody, reguły wyboru i informacje, które użytkownik musi pamiętać;
+  \item \textbf{KLM/TLM} -- czas wykonania zadania przez wprawnego użytkownika oraz koszt najważniejszych pomyłek.
+\end{itemize}
+Wykryte problemy mają oznaczenia P01--P17. Ich opis, ocena ciężkości i poprawki znajdują się w rozdziale~\ref{sec:problemy}.
+
+\subsection{Zadania objęte oceną}
+
+Każde zadanie odpowiada przypadkowi użycia z zadania 3 i jest oceniane z perspektywy persony, dla której jest najważniejsze.
+
+{\small
+\begin{xltabular}{\textwidth}{@{}L{0.7cm}YL{2.1cm}L{1.2cm}L{4.2cm}@{}}
+\caption{Zadania oceniane w makiecie}\label{tab:zadania}\\
+\toprule
+ID & Zadanie & Persona & PU & Stan początkowy i dane \\
+\midrule
+\endfirsthead
+\toprule
+ID & Zadanie & Persona & PU & Stan początkowy i dane \\
+\midrule
+\endhead
+T1 & Założyć konto, wylogować się i zalogować ponownie & senior & PU5 & ekran startowy W1; e-mail test01@poczta.pl, hasło Obiad2026! \\
+T2 & Przepisać do aplikacji przepis z zeszytu & rodzic & PU1 & zakładka „Przepisy”; „Placki ziemniaczane”: obiad, 40 min, 4 porcje, 6 składników, 4 kroki \\
+T3 & Znaleźć danie z makaronem i pieczarkami gotowe w 30 minut i mające mniej niż 600 kcal, sprawdzić białko i dodać składniki na listę & młody dorosły & PU2, PU4 & zakładka „Przepisy” \\
+T4 & Zapisać w swojej książce przepis „Curry z ciecierzycą” polecony przez znajomego & młody dorosły & PU6 & zakładka „Przepisy” \\
+T5 & W niedzielę zaplanować obiady na przyszły tydzień (pn: zupa pomidorowa, wt: kotlety mielone, śr: pierogi ruskie, czw: spaghetti, pt: pieczona ryba, nd: rosół), a potem przenieść pierogi ze środy na sobotę & rodzic & PU3 & zakładka „Plan”, niedziela 22 listopada \\
+T6 & Zrobić listę zakupów z planu (ziemniaki i jajka są w domu), dopisać papier do pieczenia, w sklepie odhaczyć trzy produkty, po zakupach wyczyścić listę & rodzic & PU4 & plan z zadania T5 \\
+T7 & Upiec ciasto drożdżowe ze śliwkami, korzystając z trybu gotowania: sprawdzić ilość mąki w kroku 3, włączyć minutnik w kroku 5, w trakcie wyrastania ciasta wyjść z trybu i wrócić, zakończyć gotowanie & senior & PU7 & karta przepisu „Ciasto drożdżowe ze śliwkami” (7 kroków) \\
+\bottomrule
+\end{xltabular}
+}
+
+% ---------------------------------------------------------------------
+\subsection{Przegląd kognitywny}
+\label{sec:cw}
+
+\textbf{Procedura.} Dla każdego zadania zapisano poprawną sekwencję akcji w makiecie v1. Dla każdej akcji odpowiedziano na cztery pytania:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Q1} -- Czy użytkownik będzie próbował osiągnąć właściwy efekt?
+  \item \textbf{Q2} -- Czy zauważy, że poprawna akcja jest dostępna?
+  \item \textbf{Q3} -- Czy skojarzy poprawną akcję z efektem, który chce osiągnąć?
+  \item \textbf{Q4} -- Czy po wykonaniu akcji zobaczy postęp w realizacji zadania?
+\end{itemize}
+Oceny: \cwT{} -- tak, \cwC{} -- częściowo lub tylko dla części użytkowników, \cwN{} -- nie. Każdy z autorów ocenił akcje samodzielnie, a rozbieżności zostały omówione i uzgodnione. Przyjęte założenia o wiedzy użytkowników: persona rodzica i persona seniora znają dotknięcie, przewijanie i klawiaturę ekranową, ale nie znają ukrytych gestów ani niepodpisanych ikon; persona młodego dorosłego zna wzorce popularnych aplikacji mobilnych (żetony, menu \menu, przesunięcie palcem).
+
+\subsubsection*{T1 -- założenie konta (persona seniora)}
+{\small
+\begin{xltabular}{\textwidth}{W}
+\toprule \cwhead \midrule
+1.1 & Na ekranie startowym dotknąć „Utwórz konto” & \cwT & \cwT & \cwT & \cwT & Dwa równorzędne, opisane przyciski. \\
+1.2 & Wpisać adres e-mail & \cwT & \cwT & \cwT & \cwT & -- \\
+1.3 & Wpisać hasło & \cwT & \cwT & \cwT & \cwT & Wymagania są widoczne od początku i odhaczają się podczas pisania; można pokazać hasło. \\
+1.4 & Dotknąć „Utwórz konto” & \cwT & \cwT & \cwT & \cwT & Komunikat „Konto utworzone” i pusta książka z dwiema podpowiedziami. \\
+1.5 & Wylogować się: ikona „P” w nagłówku \ra{} Profil \ra{} „Wyloguj się” & \cwT & \cwN & \cwC & \cwT & Litera „P” w kółku nie ma podpisu i jest tylko w zakładce „Przepisy”; senior szuka wylogowania w dolnym pasku (P02, P09). \\
+1.6 & Zalogować się ponownie: „Mam konto – zaloguj się”, e-mail, hasło & \cwT & \cwT & \cwT & \cwT & -- \\
+1.7 & W razie zapomnianego hasła dotknąć „Nie pamiętam hasła” & \cwT & \cwT & \cwT & \cwN & Pojawia się tylko komunikat „Ta funkcja nie jest jeszcze dostępna” -- nie ma sposobu odzyskania konta (P03). \\
+\bottomrule
+\end{xltabular}
+}
+
+\subsubsection*{T2 -- przepis z zeszytu (persona rodzica)}
+{\small
+\begin{xltabular}{\textwidth}{W}
+\toprule \cwhead \midrule
+2.1 & Przejść do zakładki „Przepisy” & \cwT & \cwT & \cwT & \cwC & Zakładka nazywa się „Przepisy”, a ekran „Moja książka” -- przez chwilę nie wiadomo, czy to właściwe miejsce (P01). \\
+2.2 & Dotknąć „Dopisz przepis” & \cwT & \cwT & \cwT & \cwT & Przycisk pływający z podpisem. \\
+2.3 & Wpisać nazwę, wybrać rodzaj „Obiad”, wpisać czas i porcje & \cwC & \cwT & \cwT & \cwT & Tylko kalorie są opisane jako „opcjonalnie”; nie wiadomo, czy czas i porcje trzeba wypełnić (P12). \\
+2.4 & Wpisać składniki linijka po linijce (Enter = kolejny składnik) & \cwT & \cwT & \cwT & \cwT & Pod każdą linijką widać rozpoznaną ilość i produkt. \\
+2.5 & Wpisać kroki (Enter = nowy krok) & \cwT & \cwT & \cwT & \cwT & Licznik kroków pod polem. \\
+2.6 & Zostawić „Tylko dla mnie” albo wybrać „Pokaż innym” & \cwT & \cwT & \cwC & \cwT & Rodzic może uznać, że „innym” oznacza rodzinę, a przepis trafi do wszystkich użytkowników (P11). \\
+2.7 & Dotknąć „Zapisz przepis” & \cwT & \cwT & \cwT & \cwT & Komunikat i nowa karta na początku listy. \\
+\bottomrule
+\end{xltabular}
+}
+
+\subsubsection*{T3 -- szybki obiad z makaronem i pieczarkami (persona młodego dorosłego)}
+{\small
+\begin{xltabular}{\textwidth}{W}
+\toprule \cwhead \midrule
+3.1 & Dotknąć zakładki „Szukaj” & \cwT & \cwT & \cwT & \cwT & -- \\
+3.2 & \textit{Akcja naturalna, nieprzewidziana w makiecie:} wpisać „makaron pieczarki” ze spacją & \cwT & \cwT & \cwN & \cwN & Tekst bez przecinka jest traktowany jako jedna fraza -- brak wyników. Komunikat „Zmień składniki albo filtry” nie mówi, co zrobić (P05). \\
+3.3 & Zamienić składniki w żetony klawiszem Enter lub przecinkiem & \cwC & \cwN & \cwT & \cwT & Zasada tworzenia żetonów nie jest nigdzie opisana (P05). \\
+3.4 & Dotknąć „do 30 min” i „do 600 kcal” & \cwT & \cwT & \cwT & \cwC & Progi są stałe (P06); nie wiadomo, czy 600 kcal dotyczy porcji, czy całej potrawy (P07). \\
+3.5 & Wybrać wynik & \cwT & \cwT & \cwT & \cwC & Karta pokazuje „520 kcal” bez jednostki odniesienia (P07). \\
+3.6 & Rozwinąć „Wartości odżywcze” i odczytać białko & \cwT & \cwC & \cwT & \cwT & Białko jest ukryte w zwiniętej sekcji przy każdym przepisie (P08). \\
+3.7 & Dotknąć „Na listę” & \cwT & \cwT & \cwT & \cwT & Komunikat „Dodano 6 produktów na listę” z akcją „Cofnij”. \\
+\bottomrule
+\end{xltabular}
+}
+
+\subsubsection*{T4 -- przepis od znajomego (persona młodego dorosłego)}
+{\small
+\begin{xltabular}{\textwidth}{W}
+\toprule \cwhead \midrule
+4.1 & W „Szukaj” wpisać „curry” & \cwC & \cwT & \cwT & \cwT & Podpowiedź „Co masz w lodówce?” sugeruje tylko składniki, więc nie jest oczywiste, że można wpisać nazwę dania (P04). \\
+4.2 & Otworzyć przepis & \cwT & \cwT & \cwT & \cwT & Wynik ma oznaczenie „Od innych”. \\
+4.3 & Dotknąć „Przepisz do mojej książki” & \cwT & \cwT & \cwT & \cwT & Przycisk w ramce autora, zaraz pod zdjęciem. \\
+4.4 & Otworzyć kopię z komunikatu („Otwórz”) & \cwT & \cwT & \cwT & \cwT & Kopia ma informację „Przepisane od: marta.wege”. \\
+4.5 & \textit{Ścieżka alternatywna:} dodać przepis od innych do planu bez przepisywania & \cwT & \cwT & \cwT & \cwC & Przepis trafia do planu, ale nie do książki; gdy autor go usunie, z planu zniknie danie (P10). \\
+\bottomrule
+\end{xltabular}
+}
+
+\subsubsection*{T5 -- plan obiadów na przyszły tydzień (persona rodzica)}
+{\small
+\begin{xltabular}{\textwidth}{W}
+\toprule \cwhead \midrule
+5.1 & Dotknąć zakładki „Plan” & \cwT & \cwT & \cwT & \cwT & -- \\
+5.2 & Odnaleźć dni przyszłego tygodnia (widok „nd 22 – sob 28 listopada, najbliższe 7 dni”) & \cwT & \cwC & \cwN & \cwC & Zakres zaczyna się od dziś, a nie od poniedziałku: niedziela 29 jest w kolejnym zakresie, a lista z planu obejmie dzisiejszy obiad (P13). \\
+5.3 & Przewinąć do dnia i dotknąć „+ dodaj” w wierszu „Obiad” & \cwT & \cwC & \cwT & \cwT & Domyślnie każdy dzień ma trzy pory posiłków; widok jest długi, a puste śniadania i kolacje rozpraszają (P14). \\
+5.4 & Wybrać przepis z „Ulubionych” albo „Wszystkich moich” & \cwT & \cwT & \cwT & \cwT & Żółta karteczka i komunikat z akcją „Cofnij”. \\
+5.5 & Przejść strzałką do kolejnych 7 dni, aby dodać rosół na niedzielę 29 & \cwC & \cwT & \cwC & \cwT & Nie jest oczywiste, że niedziela przyszłego tygodnia leży w kolejnym zakresie (P13). \\
+5.6 & Przenieść pierogi ze środy na sobotę: \menu{} \ra{} „Przenieś na…” \ra{} sobota & \cwT & \cwC & \cwT & \cwT & Ikona \menu{} nie ma podpisu (P09). Okno pokazuje, które dni są zajęte. \\
+5.7 & Ukryć śniadania i kolacje w profilu & \cwC & \cwN & \cwT & \cwT & Ustawienie pór jest dostępne tylko przez literę „P” w nagłówku książki (P02, P14). \\
+\bottomrule
+\end{xltabular}
+}
+
+\subsubsection*{T6 -- lista zakupów z planu (persona rodzica)}
+{\small
+\begin{xltabular}{\textwidth}{W}
+\toprule \cwhead \midrule
+6.1 & W planie dotknąć „Zrób listę zakupów” & \cwT & \cwT & \cwT & \cwT & Przycisk główny na dole planu. \\
+6.2 & Zaznaczyć ziemniaki i jajka jako produkty, które są w domu & \cwT & \cwT & \cwC & \cwC & Zaznaczenie pola wyklucza produkt z listy -- odwrotnie niż w typowych generatorach list, gdzie zaznacza się produkty do kupienia. Zaznaczony wiersz nie pokazuje, że produkt wypadnie z listy (P15). \\
+6.3 & Dotknąć „Zrób listę (22 produkty)” & \cwT & \cwT & \cwT & \cwT & Liczba produktów w przycisku zmienia się po każdym zaznaczeniu. \\
+6.4 & Dopisać „papier do pieczenia” & \cwT & \cwT & \cwT & \cwT & Pole na dole listy z podpowiedziami. \\
+6.5 & W sklepie odhaczać kupione produkty & \cwT & \cwT & \cwT & \cwC & Odhaczone pozycje zostają w miejscu przekreślone -- lista się nie skraca, trzeba przewijać (P16). \\
+6.6 & Po zakupach wyczyścić listę: \menu{} \ra{} „Wyczyść listę” & \cwT & \cwC & \cwT & \cwT & Ikona \menu{} bez podpisu (P09); potwierdzenie i „Cofnij” chronią przed pomyłką. \\
+\bottomrule
+\end{xltabular}
+}
+
+\subsubsection*{T7 -- gotowanie krok po kroku (persona seniora)}
+{\small
+\begin{xltabular}{\textwidth}{W}
+\toprule \cwhead \midrule
+7.1 & Na karcie przepisu dotknąć „Gotuję krok po kroku” & \cwT & \cwT & \cwT & \cwT & Główny przycisk ekranu. \\
+7.2 & Przechodzić do kolejnych kroków („Dalej”) & \cwT & \cwT & \cwT & \cwT & Duże przyciski, numer kroku i pasek postępu. \\
+7.3 & W kroku 3 sprawdzić ilość mąki & \cwT & \cwT & \cwT & \cwT & Ramka „Potrzebujesz” pokazuje 500 g mąki przy kroku. \\
+7.4 & W kroku 5 włączyć minutnik 40 minut & \cwT & \cwT & \cwT & \cwT & Przycisk „Włącz minutnik 40:00”; czas widać też w nagłówku. \\
+7.5 & W trakcie wyrastania ciasta wyjść z trybu ikoną zamknięcia ($\times$) w nagłówku i wrócić & \cwT & \cwT & \cwC & \cwN & Tryb zamyka się bez pytania; przepada numer kroku i działający minutnik (P17). \\
+7.6 & Dotknąć „Zakończ” w ostatnim kroku & \cwT & \cwT & \cwT & \cwT & Ekran „Smacznego!” z dodaniem do ulubionych. \\
+\bottomrule
+\end{xltabular}
+}
+
+% ---------------------------------------------------------------------
+\subsection{Analiza GOMS}
+\label{sec:goms}
+
+\textbf{Metoda.} GOMS (\textit{Goals, Operators, Methods, Selection rules}) opisuje zadanie jako hierarchię celów, które realizuje się metodami, czyli ciągami operatorów. Gdy dla celu istnieje kilka metod, o wyborze decyduje reguła. Zastosowano wariant CMN-GOMS z elementami notacji NGOMSL:
+\begin{itemize}[leftmargin=*,nosep]
+  \item liczba kroków metod mierzy, ile trzeba się nauczyć;
+  \item liczba kroków wykonanych w scenariuszu mierzy nakład pracy;
+  \item oznaczenia \greg{[pamięć]} wskazują informacje o stanie interfejsu, które użytkownik musi pamiętać lub wywnioskować.
+\end{itemize}
+Modelowano trzy zadania złożone, po jednym dla każdej persony głównej i dla zadania dopisywania przepisu.
+
+\subsubsection*{G1 -- plan obiadów i lista zakupów (persona rodzica, T5 + T6), wariant v1}
+{\small
+\begin{goms}
+\item \gcel{CEL 0:} Zaplanować obiady na przyszły tydzień i zrobić listę zakupów
+  \begin{goms}
+  \item \gcel{CEL 1:} Otworzyć plan na dniach przyszłego tygodnia
+    \begin{goms}
+    \item \gmet{Metoda 1:} 1.~Dotknij „Plan”. 2.~Odczytaj zakres „nd 22 – sob 28” \greg{[pamięć: które z tych dni należą do przyszłego tygodnia]}. 3.~Ustal, że niedziela 29 jest w kolejnym zakresie.
+    \end{goms}
+  \item \gcel{CEL 2:} Przypisać obiad do dnia $d$
+    \begin{goms}
+    \item \greg{Reguła wyboru:} przepis jest w ulubionych \ra{} metoda 2.A; przepis jest poza ulubionymi \ra{} metoda 2.B; przepis dopiero wybieram \ra{} metoda 2.C.
+    \item \gmet{Metoda 2.A:} 1.~Przewiń do dnia $d$. 2.~Znajdź wiersz „Obiad” wśród trzech pór \greg{[pamięć]}. 3.~Dotknij „+ dodaj”. 4.~Wybierz przepis z „Ulubionych”.
+    \item \gmet{Metoda 2.B:} 1--3 jak w 2.A. 4.~Przewiń do „Wszystkie moje”. 5.~Wybierz przepis.
+    \item \gmet{Metoda 2.C:} 1.~Otwórz kartę przepisu. 2.~Dotknij „Do planu”. 3.~Wybierz dzień i porę. 4.~Dotknij „Dodaj”.
+    \end{goms}
+  \item \gcel{CEL 3:} Dodać obiad na niedzielę 29. \gmet{Metoda:} 1.~Dotknij strzałki „dalej”. 2.~Sprawdź nowy zakres. 3.~Wykonaj CEL 2.
+  \item \gcel{CEL 4:} Przenieść obiad ze środy na sobotę. \gmet{Metoda:} 1.~Dotknij \menu{} na karteczce. 2.~Wybierz „Przenieś na…”. 3.~Wybierz dzień. 4.~Dotknij „Przenieś”.
+  \item \gcel{CEL 5:} Zrobić listę. \gmet{Metoda:} 1.~Dotknij „Zrób listę zakupów”. 2.~Przeczytaj polecenie i ustal, że zaznaczenie wyklucza produkt z listy \greg{[pamięć]}. 3.~Zaznacz produkty, które są w domu. 4.~Dotknij „Zrób listę”.
+  \item \gcel{CEL 6:} Dopisać produkt spoza przepisów. \gmet{Metoda:} 1.~Dotknij pola „Dopisz produkt”. 2.~Wpisz początek nazwy. 3.~Wybierz podpowiedź.
+  \end{goms}
+\end{goms}
+}
+
+\subsubsection*{G2 -- szybki obiad z kontrolą białka (persona młodego dorosłego, T3), wariant v1}
+{\small
+\begin{goms}
+\item \gcel{CEL 0:} Znaleźć danie z makaronem i pieczarkami, sprawdzić białko i dodać składniki na listę
+  \begin{goms}
+  \item \gcel{CEL 1:} Wyszukać danie
+    \begin{goms}
+    \item \greg{Reguła wyboru:} znam nazwę dania \ra{} metoda A; znam składniki \ra{} metoda B; tylko przeglądam \ra{} metoda C.
+    \item \gmet{Metoda A:} 1.~Dotknij „Szukaj”. 2.~Ustal, czy pole z podpowiedzią „Co masz w lodówce?” przyjmuje nazwę dania \greg{[pamięć]}. 3.~Wpisz nazwę. 4.~Wybierz wynik.
+    \item \gmet{Metoda B:} 1.~Dotknij „Szukaj”. 2.~Wpisz składnik. 3.~Zatwierdź klawiszem Enter lub przecinkiem \greg{[pamięć: zasada tworzenia żetonów]}. 4.~Powtórz kroki 2--3. 5.~Dotknij „do 30 min”. 6.~Dotknij „do 600 kcal” \greg{[pamięć: czy to kalorie porcji]}. 7.~Wybierz wynik.
+    \item \gmet{Metoda C:} 1.~Dotknij „Szukaj”. 2.~Dotknij szybkich filtrów. 3.~Przeglądaj wyniki.
+    \end{goms}
+  \item \gcel{CEL 2:} Sprawdzić białko. \gmet{Metoda:} 1.~Rozwiń „Wartości odżywcze”. 2.~Odczytaj białko.
+  \item \gcel{CEL 3:} Dodać składniki na listę. \gmet{Metoda:} 1.~Dotknij „Na listę”. 2.~Sprawdź komunikat.
+  \end{goms}
+\end{goms}
+}
+
+\subsubsection*{G3 -- przepis z zeszytu (persona rodzica i persona seniora, T2), wariant v1}
+{\small
+\begin{goms}
+\item \gcel{CEL 0:} Przenieść przepis z zeszytu do aplikacji
+  \begin{goms}
+  \item \gcel{CEL 1:} Otworzyć formularz. \gmet{Metoda:} 1.~Dotknij „Przepisy”. 2.~Dotknij „Dopisz przepis”.
+  \item \gcel{CEL 2:} Wpisać dane podstawowe. \gmet{Metoda:} 1.~Wpisz nazwę. 2.~Wybierz rodzaj dania. 3.~Wpisz czas. 4.~Wpisz porcje. 5.~Ustal, które pola są obowiązkowe \greg{[pamięć]}.
+  \item \gcel{CEL 3:} Wpisać składnik (powtórz $n$ razy). \gmet{Metoda:} 1.~Odczytaj składnik z zeszytu. 2.~Wpisz linijkę. 3.~Zatwierdź klawiszem Enter.
+  \item \gcel{CEL 4:} Wpisać krok (powtórz $m$ razy). \gmet{Metoda:} 1.~Odczytaj krok. 2.~Wpisz tekst. 3.~Zatwierdź klawiszem Enter.
+  \item \gcel{CEL 5:} Ustalić, kto widzi przepis
+    \begin{goms}
+    \item \greg{Reguła wyboru:} chcę pokazać przepis rodzinie \ra{} „Pokaż innym” \greg{[pamięć: kto dokładnie zobaczy przepis]}; w przeciwnym razie zostaw „Tylko dla mnie”.
+    \item \gmet{Metoda:} 1.~Wybierz opcję.
+    \end{goms}
+  \item \gcel{CEL 6:} Zapisać. \gmet{Metoda:} 1.~Dotknij „Zapisz przepis”. 2.~Sprawdź komunikat.
+  \end{goms}
+\end{goms}
+}
+
+\subsubsection*{Porównanie z wariantem v2}
+
+Te same cele zamodelowano dla wariantu v2 z poprawkami z rozdziału~\ref{sec:poprawki}:
+\begin{itemize}[leftmargin=*,nosep]
+  \item G1: plan otwiera się na następnym tygodniu (pn 23 -- nd 29) i pokazuje tylko obiady, więc CEL~1 ma jeden krok, metoda 2.A dwa kroki (dotknij „+ dodaj”, wybierz przepis), a CEL~3 znika, bo niedziela jest w tym samym widoku. W CEL~5 produkty z domu oznacza się opisanym przyciskiem „Mam”.
+  \item G2: pole ma podpowiedź „Nazwa dania lub składniki”, składniki oddzielone spacją zamieniają się w żetony, filtr ma etykietę „do 600 kcal/porcja”, a wartości odżywcze są widoczne od razu. Metoda A ma 3 kroki, metoda B 5 kroków, CEL~2 jeden krok.
+  \item G3: pola nieobowiązkowe są oznaczone, a wybór widoczności ma jednoznaczne etykiety („Tylko ja” / „Wszyscy użytkownicy RecipeBox”), więc CEL~2 ma 4 kroki i znika potrzeba domyślania się.
+\end{itemize}
+
+\begin{center}
+\captionof{table}{Złożoność zadań według GOMS -- wariant v1 i v2}\label{tab:goms}
+{\small
+\begin{tabularx}{\textwidth}{@{}YC{2.2cm}C{2.5cm}C{2.0cm}C{2.5cm}@{}}
+\toprule
+Cel & Kroki metod (v1 / v2) & Kroki wykonane w scenariuszu (v1 / v2) & Reguły wyboru (v1 / v2) & Informacje do zapamiętania (v1 / v2) \\
+\midrule
+G1 plan i lista (rodzic) & 30 / 20 & 43 / 26 & 1 / 1 & 3 / 0 \\
+G2 szybki obiad (młody dorosły) & 18 / 14 & 12 / 8 & 1 / 1 & 3 / 0 \\
+G3 przepis z zeszytu ($n=6$, $m=4$) & 16 / 15 & 40 / 39 & 1 / 1 & 2 / 0 \\
+\midrule
+Razem & 64 / 49 & 95 / 73 & 3 / 3 & 8 / 0 \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+Kroki wykonane w G1 policzono dla scenariusza T5--T6: trzy obiady z ulubionych i dwa spoza nich, niedziela, jedno przeniesienie, dwa produkty z domu i jeden dopisany. W G2 policzono ścieżkę metodą B.
+
+\textbf{Wnioski z GOMS.}
+\begin{itemize}[leftmargin=*,nosep]
+  \item Struktura zadań w makiecie jest prosta: w każdym celu jest najwyżej jedna reguła wyboru, a zaproponowane w zadaniu 4 skróty (przenoszenie z menu karteczki, składnik w jednej linijce, krok „Co masz w domu?”) nie wymagają dodatkowych metod.
+  \item Trudności wynikają z ośmiu informacji, które użytkownik musi wywnioskować z interfejsu: zakres „najbliższych 7 dni”, właściwa pora wśród trzech, znaczenie pola wyboru, zasada tworzenia żetonów, odniesienie kalorii, możliwość szukania po nazwie, pola obowiązkowe i odbiorcy przepisu „Pokaż innym”. Wariant v2 usuwa je wszystkie.
+  \item Najwięcej zyskuje zadanie G1 rodzica: liczba wykonanych kroków spada o 40\% (43 \ra{} 26). W G3 poprawki niemal nie zmieniają liczby kroków, bo pracę wyznacza liczba składników i kroków przepisu.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\subsection{Model KLM w wariancie dotykowym (TLM)}
+\label{sec:klm}
+
+\textbf{Metoda.} KLM (\textit{Keystroke-Level Model}) szacuje czas, w jakim wprawny użytkownik bez błędów wykona zadanie, jako sumę czasów elementarnych operatorów:
+\[
+  t = (1 + X)\sum_{op} n_{op}\, t_{op},
+\]
+gdzie $n_{op}$ to liczba wystąpień operatora, $t_{op}$ jego czas, a $X$ narzut rozproszenia uwagi zależny od miejsca, w którym używana jest aplikacja. Dla ekranów dotykowych zastosowano nazewnictwo operatorów modelu TLM (\textit{Touch Level Model}: dotknięcie, przesunięcie, rozpoczęcie interakcji), a czasy przyjęto z pomiarów dla telefonów komórkowych.
+
+\begin{center}
+\captionof{table}{Operatory i przyjęte czasy}\label{tab:operatory}
+{\small
+\begin{tabularx}{\textwidth}{@{}C{0.7cm}L{4.6cm}C{1.4cm}Y@{}}
+\toprule
+Op. & Opis & Czas [s] & Źródło / uzasadnienie \\
+\midrule
+M & przygotowanie mentalne (decyzja, odszukanie elementu, sprawdzenie wyniku) & 1,35 & Card, Moran, Newell (1980); wartość potwierdzona dla telefonów przez Holleisa i in. (2007) \\
+T & dotknięcie: ruch palca do celu i dotknięcie & 0,40 & ruch palca 0,23 s i naciśnięcie 0,13 s (Holleis i in. 2007), zaokrąglone w górę ze względu na ekran 6--7 cali \\
+K & znak na klawiaturze ekranowej & 0,33 & średnio 36,2 słowa/min, ok. 181 znaków/min (Palin i in. 2019) \\
+S & przewinięcie lub przesunięcie palcem & 0,30 & ułożenie palca 0,23 s (Holleis i in. 2007) i krótki gest 0,07 s (El Batran, Dunlop 2014) \\
+H & przeniesienie ręki z blatu do telefonu & 0,95 & operator H wg Holleisa i in. (2007) \\
+U & przeniesienie wzroku między telefonem a otoczeniem (kartka, półka) & 0,36 & przeniesienie uwagi wg Holleisa i in. (2007) \\
+I & rozpoczęcie interakcji: telefon na blacie / wyjęty z kieszeni & 1,18 / 4,61 & Holleis i in. (2007) \\
+R & oczekiwanie na odpowiedź serwera & 0,50 & założenie: typowa odpowiedź API poniżej 1 s \\
+X & rozproszenie: lekkie (sklep) / silne (kuchnia) & 6\% / 21\% & Holleis i in. (2007) \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+\textbf{Rozmieszczenie operatora M.} M stawiano przed każdą nową decyzją (wybór funkcji, wybór wartości z listy, rozpoczęcie wpisywania słowa) i przed sprawdzeniem wyniku. Nie stawiano M wewnątrz ciągu znaków jednego słowa ani przed klawiszem Enter kończącym wpisywanie.
+
+\textbf{Założenia dotyczące danych.} T1: e-mail „test01@poczta.pl” (16 znaków), hasło „Obiad2026!” liczone jako 12 znaków z dwoma przełączeniami klawiatury. T2: nazwa „Placki ziemniaczane” (19 znaków), czas „40”, porcje „4”, średnio 15 znaków na linijkę składnika i 40 na krok. To założenie ostrożne, bo przepis z zeszytu ma 80 znaków składników i 152 znaki kroków. Spojrzenie na kartkę i powrót do telefonu to dwa operatory U. T3: „makaron” (7) i „pieczarki” (9), w v2 „makaron pieczarki” (17). T4: „curry” (5). T6: „papier” (6) i wybór podpowiedzi.
+
+\subsubsection*{Szczegółowe obliczenia dla T3 i T5}
+
+\begin{center}
+\captionof{table}{KLM -- T3, szybki obiad z makaronem i pieczarkami}\label{tab:klm-t3}
+{\small
+\begin{tabularx}{\textwidth}{@{}C{0.5cm}YL{3.0cm}C{1.3cm}@{}}
+\toprule
+\# & Czynność & Operatory & Czas [s] \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Wariant v1}} \\
+1 & Zakładka „Szukaj” & M T & 1,75 \\
+2 & Pole, „makaron” + Enter, „pieczarki” + Enter & T M 7K T 9K T & 7,83 \\
+3 & Filtr „do 30 min” & M T & 1,75 \\
+4 & Filtr „do 600 kcal”, wyniki odświeżają się & M T R & 2,25 \\
+5 & Wybór przepisu & M T R & 2,25 \\
+6 & Rozwinięcie „Wartości odżywcze” i odczyt białka & M T & 1,75 \\
+7 & „Na listę” & M T R & 2,25 \\
+ & \textbf{Razem v1} & & \textbf{19,83} \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Wariant v2}} \\
+1 & Zakładka „Szukaj” & M T & 1,75 \\
+2 & „makaron pieczarki” -- żetony tworzą się po spacji & T M 17K & 7,36 \\
+3 & Filtr „do 30 min” & M T & 1,75 \\
+4 & Filtr „do 600 kcal/porcja” & M T R & 2,25 \\
+5 & Wybór przepisu & M T R & 2,25 \\
+6 & Odczyt białka (widoczne od razu) & M & 1,35 \\
+7 & „Na listę” & M T R & 2,25 \\
+ & \textbf{Razem v2} & & \textbf{18,96} \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+\begin{center}
+\captionof{table}{KLM -- T5, plan obiadów na przyszły tydzień}\label{tab:klm-t5}
+{\small
+\begin{tabularx}{\textwidth}{@{}C{0.5cm}YL{3.4cm}C{1.3cm}@{}}
+\toprule
+\# & Czynność & Operatory & Czas [s] \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Wariant v1 (najbliższe 7 dni, trzy pory posiłków)}} \\
+1 & Zakładka „Plan” & M T R & 2,25 \\
+2 & Pn 23 i wt 24: „+ dodaj” w wierszu „Obiad”, przepis z „Ulubionych” & 2 $\times$ (T M T R) & 5,30 \\
+3 & Śr 25: przewinięcie, przepis z „Ulubionych” & S T M T R & 2,95 \\
+4 & Czw 26 i pt 27: przewinięcie, przepis z „Wszystkich moich” & 2 $\times$ (S T M S T R) & 6,50 \\
+5 & Przeniesienie pierogów ze środy na sobotę & M T T M T T R & 4,80 \\
+6 & Strzałka do kolejnych 7 dni & M T R & 2,25 \\
+7 & Nd 29: rosół z „Ulubionych” & T M T R & 2,65 \\
+ & \textbf{Razem v1} & & \textbf{26,70} \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Wariant v2 (następny tydzień pn--nd, tylko obiady)}} \\
+1 & Zakładka „Plan” & M T R & 2,25 \\
+2 & Pn, wt, śr i nd: przepis z „Ulubionych” & 4 $\times$ (T M T R) & 10,60 \\
+3 & Czw i pt: przepis z „Wszystkich moich” & 2 $\times$ (T M S T R) & 5,90 \\
+4 & Przeniesienie pierogów ze środy na sobotę & M T T M T T R & 4,80 \\
+ & \textbf{Razem v2} & & \textbf{23,55} \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+Jednorazowe pytanie o pory posiłków w wariancie v2 nie zostało wliczone, ponieważ KLM opisuje rutynowe wykonanie zadania.
+
+\subsubsection*{Sekwencje operatorów dla pozostałych zadań}
+
+Nawiasy kwadratowe grupują operatory jednej czynności, $n\times[\dots]$ oznacza powtórzenie, a $k$K to $k$ znaków. W tych zadaniach poprawki nie zmieniają operatorów, więc wariant v1 i v2 mają ten sam czas.
+
+{\small
+\begin{xltabular}{\textwidth}{@{}L{1.3cm}YC{1.4cm}@{}}
+\caption{Sekwencje operatorów dla zadań T1, T2, T4, T6 i T7}\label{tab:klm-sekw}\\
+\toprule
+Zadanie & Sekwencja (v1 = v2) & Czas [s] \\
+\midrule
+\endfirsthead
+\toprule
+Zadanie & Sekwencja (v1 = v2) & Czas [s] \\
+\midrule
+\endhead
+T1 & [M T] [T M 16K] [T M 12K] [M T R] [M] & 18,09 \\
+T2 & [M T] [T U U M 19K] [M T] [T U U M 2K] [T 1K] [S] [T] $6\times$[U U M 15K T] [S] [T] $4\times$[U U M 40K] $3\times$[T] [T R M] & 126,55 \\
+T4 & [M T] [T M 5K R] [M T R] [M T R] [M T R] & 12,40 \\
+T6 A (dom) & [M T R] [M T] [M S T] [T R] [M] [T M 6K T R] & 12,93 \\
+T6 B (sklep) & I $3\times$[U M S T], rozproszenie $X = 6\%$, telefon wyjmowany z kieszeni (I = 4,61 s) & 12,55 \\
+T7 & I [M T] $6\times$[H T M] [M T] [H T], rozproszenie $X = 21\%$, telefon na blacie (I = 1,18 s) & 26,90 \\
+\bottomrule
+\end{xltabular}
+}
+
+\begin{center}
+\captionof{table}{Zestawienie liczby operatorów i czasów KLM/TLM}\label{tab:klm-zest}
+{\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}l c *{9}{C{0.62cm}} Y@{}}
+\toprule
+Zadanie & Wariant & M & T & K & S & U & H & I & R & X & $t$ [s] \\
+\midrule
+T1 & v1 = v2 & 5 & 4 & 28 & -- & -- & -- & -- & 1 & -- & 18,09 \\
+T2 & v1 = v2 & 15 & 17 & 272 & 2 & 24 & -- & -- & 1 & -- & 126,55 \\
+T3 & v1 & 7 & 9 & 16 & -- & -- & -- & -- & 3 & -- & 19,83 \\
+   & v2 & 7 & 6 & 17 & -- & -- & -- & -- & 3 & -- & 18,96 \\
+T4 & v1 = v2 & 5 & 5 & 5 & -- & -- & -- & -- & 4 & -- & 12,40 \\
+T5 & v1 & 10 & 18 & -- & 5 & -- & -- & -- & 9 & -- & 26,70 \\
+   & v2 & 9 & 17 & -- & 2 & -- & -- & -- & 8 & -- & 23,55 \\
+T6 A & v1 = v2 & 5 & 6 & 6 & 1 & -- & -- & -- & 3 & -- & 12,93 \\
+T6 B & v1 = v2 & 3 & 3 & -- & 3 & 3 & -- & 1 & -- & 6\% & 12,55 \\
+T7 & v1 = v2 & 8 & 9 & -- & -- & -- & 7 & 1 & -- & 21\% & 26,90 \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+Przykład obliczenia (T2): $15\cdot1{,}35 + 17\cdot0{,}40 + 272\cdot0{,}33 + 2\cdot0{,}30 + 24\cdot0{,}36 + 0{,}50 = 20{,}25 + 6{,}80 + 89{,}76 + 0{,}60 + 8{,}64 + 0{,}50 = 126{,}55$~s. Przykład z rozproszeniem (T7): $(1{,}18 + 8\cdot1{,}35 + 9\cdot0{,}40 + 7\cdot0{,}95)\cdot1{,}21 = 22{,}23\cdot1{,}21 = 26{,}90$~s.
+
+\subsubsection*{Koszt pomyłek}
+
+KLM opisuje wprawnego użytkownika, który nie popełnia błędów. Dla trzech problemów, w których przegląd kognitywny przewiduje pomyłkę, oszacowano tymi samymi operatorami dodatkowy czas potrzebny na jej naprawienie. Są to wartości minimalne, bo zakładają, że użytkownik od razu wie, jak naprawić pomyłkę.
+
+\begin{center}
+\captionof{table}{Dodatkowy czas wynikający z pomyłek (dolne oszacowanie)}\label{tab:koszt}
+{\small
+\begin{tabularx}{\textwidth}{@{}L{1.0cm}YL{3.6cm}C{1.2cm}C{1.2cm}@{}}
+\toprule
+Problem & Pomyłka i naprawa & Operatory & v1 [s] & v2 [s] \\
+\midrule
+P05 & Wpisanie „makaron pieczarki” ze spacją, pusty wynik, wyczyszczenie pola i ponowne wpisanie z klawiszem Enter & T M 17K R M M T & 10,96 & 0 \\
+P13 & Lista z „najbliższych 7 dni” zawiera dzisiejszy obiad i pomija niedzielę przyszłego tygodnia: usunięcie 5 składników i dopisanie 5 innych & $5\times$[M T] + $5\times$[T M 8K T R] & 35,20 & 0 \\
+P15 & Zaznaczenie 22 produktów do kupienia zamiast 2 produktów z domu, powrót i poprawa zaznaczeń & $20\times$[M T] + M T + $22\times$T & 45,55 & 0 \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+\textbf{Wnioski z KLM/TLM.}
+\begin{itemize}[leftmargin=*,nosep]
+  \item Ścieżki wprawnego użytkownika w makiecie v1 są już krótkie: poprawki skracają łączny czas siedmiu zadań tylko o 4,02 s (1,6\%, a bez T2 o 3,1\%). Wynika to z decyzji podjętych w zadaniu 4: składnik wpisywany w jednej linijce, filtry jako przyciski, przenoszenie z menu karteczki i krok „Co masz w domu?”.
+  \item W zadaniu T2 aż 70,9\% czasu zajmuje pisanie (89,76 z 126,55 s). Dalsze skrócenie wymagałoby importu przepisów, którego specyfikacja nie przewiduje.
+  \item W T6 B i T7 czas wynika głównie z kontekstu: wyjęcia telefonu, przenoszenia ręki z blatu i rozproszenia uwagi. Duże przyciski w trybie gotowania i na liście zmniejszają raczej liczbę chybionych dotknięć niż czas.
+  \item Prawdziwy koszt problemów makiety leży w pomyłkach: od 11 do ponad 45 sekund dodatkowej pracy, a w przypadku P15 -- lista z niewłaściwymi produktami. Takich kosztów nie pokazuje sam KLM, dlatego jego wyniki trzeba czytać razem z przeglądem kognitywnym.
+\end{itemize}
+
+% =====================================================================
+\newpage
+\section{Problemy użyteczności, analiza wyników i propozycje poprawek}
+\label{sec:problemy}
+
+\subsection{Ocena ciężkości}
+
+Ciężkość problemów oceniono w skali Nielsena, biorąc pod uwagę częstość (u ilu użytkowników wystąpi), wpływ (czy uniemożliwia wykonanie zadania) i trwałość (czy powtarza się po nauczeniu):
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{0} -- brak problemu użyteczności;
+  \item \textbf{1} -- problem kosmetyczny, do poprawienia, jeśli starczy czasu;
+  \item \textbf{2} -- problem drobny, niski priorytet;
+  \item \textbf{3} -- problem poważny, wysoki priorytet;
+  \item \textbf{4} -- katastrofa użyteczności, trzeba ją usunąć przed wydaniem.
+\end{itemize}
+
+\subsection{Zidentyfikowane problemy}
+
+Kolumna „Źródło” wskazuje metodę i numer akcji przeglądu kognitywnego (np. CW 3.2). Kolumna „Heur.” podaje naruszoną heurystykę Nielsena: H1 -- widoczność stanu systemu, H2 -- zgodność z rzeczywistością, H3 -- kontrola i swoboda, H4 -- spójność i standardy, H5 -- zapobieganie błędom, H6 -- rozpoznawanie zamiast przypominania, H7 -- elastyczność, H8 -- estetyka i minimalizm, H9 -- pomoc w naprawie błędów.
+
+{\small
+\begin{xltabular}{\textwidth}{@{}L{0.8cm}YL{1.1cm}L{0.9cm}L{2.1cm}L{1.1cm}C{0.7cm}@{}}
+\caption{Potencjalne problemy użyteczności makiety v1}\label{tab:problemy}\\
+\toprule
+ID & Problem & Widok & Zad. & Źródło & Heur. & Ciężk. \\
+\midrule
+\endfirsthead
+\toprule
+ID & Problem & Widok & Zad. & Źródło & Heur. & Ciężk. \\
+\midrule
+\endhead
+P01 & Zakładka „Przepisy” prowadzi do ekranu „Moja książka” -- dwie nazwy tego samego miejsca. & W2 & T2 & CW 2.1 & H4 & 1 \\
+P02 & Profil (pory posiłków, wielkość liter, wylogowanie) jest dostępny tylko przez literę „P” w nagłówku zakładki „Przepisy”. & W2, W9 & T1, T5 & CW 1.5, 5.7 & H6, H7 & 2 \\
+P03 & Brak odzyskiwania hasła: „Nie pamiętam hasła” wyświetla tylko komunikat. & W1 & T1 & CW 1.7 & H9 & 3 \\
+P04 & Podpowiedź „Co masz w lodówce?” sugeruje, że można szukać tylko po składnikach, a nie po nazwie dania. & W5 & T4 & CW 4.1; GOMS G2 & H2 & 2 \\
+P05 & Żeton powstaje tylko po klawiszu Enter lub przecinku; składniki oddzielone spacją są traktowane jako jedna fraza, a pusty wynik nie podpowiada przyczyny. & W5 & T3 & CW 3.2, 3.3; GOMS G2; KLM & H9, H6 & 3 \\
+P06 & Szybkie filtry mają stałe progi (30 min, 600 kcal, 30 g białka) bez możliwości zmiany. & W5 & T3 & CW 3.4 & H7 & 2 \\
+P07 & Kalorie są podane bez odniesienia („520 kcal”) na kartach, w przepisie i w filtrze -- nie wiadomo, czy dotyczą porcji. & W3, W5 & T3 & CW 3.4, 3.5; GOMS G2 & H2 & 3 \\
+P08 & Białko, tłuszcze i węglowodany są w zwiniętej sekcji, którą trzeba rozwijać przy każdym przepisie. & W3 & T3 & CW 3.6; KLM & H7 & 2 \\
+P09 & Ikony bez podpisów w nagłówkach (litera „P”, \menu, serce, ikona zamknięcia) -- niezgodne z zasadą z zadania 4, że każda ikona ma podpis. & kilka & T1, T5, T6 & CW 1.5, 5.6, 6.6 & H6 & 2 \\
+P10 & Przepis od innych można dodać do planu i na listę bez przepisania do książki; gdy autor go usunie, pozycja planu traci przepis. & W3, W6 & T4 & CW 4.5 & H5 & 2 \\
+P11 & Opcja „Pokaż innym” nie mówi, że przepis zobaczą wszyscy użytkownicy aplikacji. & W4 & T2 & CW 2.6; GOMS G3 & H2 & 2 \\
+P12 & Pola obowiązkowe nie są oznaczone; tylko kalorie mają dopisek „opcjonalnie”. & W4 & T2 & CW 2.3; GOMS G3 & H5 & 1 \\
+P13 & Plan „najbliższe 7 dni” zaczyna się od dziś, a nie od poniedziałku: niedziela przyszłego tygodnia jest w kolejnym zakresie, a lista z planu obejmuje dzisiejszy obiad. & W6, W7a & T5, T6 & CW 5.2, 5.5; GOMS G1; KLM & H2, H5 & 3 \\
+P14 & Każdy dzień planu ma domyślnie trzy pory posiłków; ustawienie pór jest ukryte w profilu. & W6 & T5 & CW 5.3, 5.7; GOMS G1; KLM & H7, H8 & 2 \\
+P15 & W kroku „Co masz w domu?” zaznaczenie pola wyklucza produkt z listy -- odwrotnie niż w typowych generatorach list; zaznaczony wiersz nie pokazuje skutku. & W7a & T6 & CW 6.2; GOMS G1; KLM & H4, H1 & 2 \\
+P16 & Odhaczone produkty zostają w miejscu przekreślone; lista w sklepie się nie skraca. & W7 & T6 & CW 6.5 & H8 & 1 \\
+P17 & Ikona zamknięcia trybu gotowania działa bez pytania; przepada numer kroku i działający minutnik. & W8 & T7 & CW 7.5 & H3, H5 & 2 \\
+\bottomrule
+\end{xltabular}
+}
+
+Rozkład ciężkości: cztery problemy o ciężkości 3 (P03, P05, P07, P13), dziesięć o ciężkości 2 i trzy o ciężkości 1. Nie wykryto problemów o ciężkości 4 -- każde zadanie da się wykonać do końca, choć niektóre z błędami lub objazdami.
+
+% ---------------------------------------------------------------------
+\subsection{Analiza wyników}
+\label{sec:analiza}
+
+\subsubsection*{Wyniki przeglądu kognitywnego}
+
+Oceniono 45 akcji w siedmiu zadaniach, czyli 180 odpowiedzi. Bez zastrzeżeń (cztery odpowiedzi \cwT) przeszły 24 akcje (53\%).
+
+\begin{center}
+\captionof{table}{Zestawienie odpowiedzi w przeglądzie kognitywnym}\label{tab:cw-pyt}
+{\small
+\begin{tabularx}{\textwidth}{@{}YC{1.1cm}C{1.1cm}C{1.1cm}C{3.0cm}@{}}
+\toprule
+Pytanie & \cwT & \cwC & \cwN & Akcje z problemem \\
+\midrule
+Q1 -- czy użytkownik będzie próbował osiągnąć efekt & 40 & 5 & 0 & 5 (11\%) \\
+Q2 -- czy zauważy dostępną akcję & 37 & 5 & 3 & 8 (18\%) \\
+Q3 -- czy skojarzy akcję z efektem & 38 & 5 & 2 & 7 (16\%) \\
+Q4 -- czy zobaczy postęp & 35 & 7 & 3 & 10 (22\%) \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+\begin{center}
+\captionof{table}{Wyniki przeglądu kognitywnego według zadań}\label{tab:cw-zad}
+{\small
+\begin{tabularx}{\textwidth}{@{}L{4.4cm}C{1.4cm}C{2.4cm}Y@{}}
+\toprule
+Zadanie & Akcje & Bez zastrzeżeń & Wykryte problemy \\
+\midrule
+T1 konto (senior) & 7 & 5 & P02, P03, P09 \\
+T2 przepis z zeszytu (rodzic) & 7 & 4 & P01, P11, P12 \\
+T3 szybki obiad (młody dorosły) & 7 & 2 & P05, P06, P07, P08 \\
+T4 przepis od innych (młody dorosły) & 5 & 3 & P04, P10 \\
+T5 plan tygodnia (rodzic) & 7 & 2 & P02, P09, P13, P14 \\
+T6 lista zakupów (rodzic) & 6 & 3 & P09, P15, P16 \\
+T7 gotowanie (senior) & 6 & 5 & P17 \\
+\midrule
+Razem & 45 & 24 & 17 problemów \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+\textbf{Interpretacja.} Najmniej problemów dotyczy pytania Q1 (11\%): użytkownicy wiedzą, czego szukać, bo makieta korzysta z metafor i słownictwa z zadania 4 (książka, lodówka, plan tygodnia, kartka z listą). Słabsze są informacja zwrotna (Q4, 22\%) i widoczność akcji (Q2, 18\%). Problemy wynikają z komunikatów, które nie mówią, co dalej (pusty wynik wyszukiwania, kalorie bez odniesienia, brak odzyskiwania hasła), oraz z niepodpisanych ikon i ustawień domyślnych (zakres planu, trzy pory posiłków). Najlepiej wypadają zadania T1 i T7, w których duże, opisane przyciski i tryb gotowania przeniesiony z prototypów użytkowników działają zgodnie z oczekiwaniami. Najsłabiej wypadają wyszukiwanie (T3) i plan tygodnia (T5).
+
+\subsubsection*{Wyniki GOMS i KLM/TLM}
+
+GOMS (tab.~\ref{tab:goms}) pokazał, że struktura zadań jest prosta, a trudność wynika z ośmiu informacji, które użytkownik musi wywnioskować z interfejsu. KLM (tab.~\ref{tab:klm-por}) pokazał, że ścieżki wprawnego użytkownika są już krótkie, a koszt problemów leży głównie w pomyłkach (tab.~\ref{tab:koszt}).
+
+\begin{center}
+\captionof{table}{Porównanie czasów KLM/TLM dla wariantów v1 i v2}\label{tab:klm-por}
+{\small
+\begin{tabularx}{\textwidth}{@{}YC{1.6cm}C{1.6cm}C{1.8cm}C{1.5cm}L{2.4cm}@{}}
+\toprule
+Zadanie & v1 [s] & v2 [s] & Różnica [s] & Zmiana & Poprawki \\
+\midrule
+T1 konto & 18,09 & 18,09 & 0 & 0\% & -- \\
+T2 przepis z zeszytu & 126,55 & 126,55 & 0 & 0\% & -- \\
+T3 szybki obiad & 19,83 & 18,96 & $-$0,87 & $-$4,4\% & R05, R08 \\
+T4 przepis od innych & 12,40 & 12,40 & 0 & 0\% & -- \\
+T5 plan tygodnia & 26,70 & 23,55 & $-$3,15 & $-$11,8\% & R13, R14 \\
+T6 A lista (dom) & 12,93 & 12,93 & 0 & 0\% & -- \\
+T6 B lista (sklep) & 12,55 & 12,55 & 0 & 0\% & -- \\
+T7 gotowanie & 26,90 & 26,90 & 0 & 0\% & -- \\
+\midrule
+Razem & 255,95 & 251,93 & $-$4,02 & $-$1,6\% & \\
+Razem bez T2 & 129,40 & 125,38 & $-$4,02 & $-$3,1\% & \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+\subsubsection*{Porównanie metod}
+
+\begin{center}
+\captionof{table}{Które metody wykryły poszczególne problemy}\label{tab:metody}
+{\small
+\begin{tabularx}{\textwidth}{@{}L{3.4cm}C{1.8cm}Y@{}}
+\toprule
+Metoda & Liczba problemów & Problemy \\
+\midrule
+Przegląd kognitywny & 17 & P01--P17 \\
+GOMS & 8 & P04, P05, P07, P11, P12, P13, P14, P15 \\
+KLM/TLM & 5 & P05, P08, P13, P14, P15 \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+Przegląd kognitywny wykrył wszystkie problemy, bo jako jedyny sprawdza odkrywanie akcji i informację zwrotną. GOMS wskazał, które z nich obciążają pamięć użytkownika, a KLM -- ile kosztują w czasie, także przy pomyłkach. Problemy wykryte trzema metodami jednocześnie (P05, P13, P14, P15) są najlepiej udokumentowane.
+
+\subsubsection*{Problemy według widoków i person}
+
+\begin{center}
+\captionof{table}{Suma ciężkości problemów według widoków}\label{tab:widoki}
+{\small
+\begin{tabularx}{\textwidth}{@{}L{4.2cm}YC{2.2cm}@{}}
+\toprule
+Widok & Problemy & Suma ciężkości \\
+\midrule
+W3 Karta przepisu & P07, P08, P10 & 7 \\
+W5 Szukaj & P04, P05, P06 & 7 \\
+W1, W9 Konto i profil & P02, P03 & 5 \\
+W6 Plan tygodnia & P13, P14 & 5 \\
+W4 Dopisz przepis & P11, P12 & 3 \\
+W7, W7a Lista zakupów & P15, P16 & 3 \\
+W8 Gotuję & P17 & 2 \\
+kilka widoków (nagłówki) & P09 & 2 \\
+W2 Moja książka & P01 & 1 \\
+\midrule
+Razem & 17 problemów & 35 \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+Najwięcej poważnych problemów dotyczy wyszukiwania i karty przepisu, czyli głównej ścieżki persony młodego dorosłego. Persona rodzica natrafia na najwięcej problemów (9, z sumą ciężkości 16), ale głównie drobnych, rozłożonych między plan, listę i formularz. Persona młodego dorosłego ma 6 problemów (suma 14), w tym dwa o ciężkości 3. Persona seniora ma 4 problemy (suma 9), z których najpoważniejszy to brak odzyskiwania hasła.
+
+% ---------------------------------------------------------------------
+\subsection{Propozycje poprawek}
+\label{sec:poprawki}
+
+Każdemu problemowi P$nn$ odpowiada poprawka R$nn$. Nakład oceniono dla technologii ze specyfikacji: N -- niski (zmiana układu lub tekstu w React Native Paper), Ś -- średni (nowa logika w aplikacji lub w API Spring Boot). Priorytet wynika z ciężkości problemu: \textbf{I} -- ciężkość 3, poprawka przed testami z użytkownikami; \textbf{II} -- ciężkość 2, poprawka przed wydaniem; \textbf{III} -- ciężkość 1, do listy zadań. Ostatnia kolumna wskazuje poprawki wprowadzone już w wariancie v2 makiety.
+
+{\small
+\begin{xltabular}{\textwidth}{@{}L{0.8cm}YC{0.9cm}C{0.8cm}L{2.5cm}C{0.8cm}@{}}
+\caption{Propozycje poprawek makiety}\label{tab:poprawki}\\
+\toprule
+ID & Poprawka & Nakład & Prior. & Efekt & v2 \\
+\midrule
+\endfirsthead
+\toprule
+ID & Poprawka & Nakład & Prior. & Efekt & v2 \\
+\midrule
+\endhead
+R01 & Nagłówek zakładki „Przepisy” zmieniony na „Moje przepisy” (taki tytuł ma ten ekran w prototypie U1 z zadania 4). & N & III & jedna nazwa miejsca & -- \\
+R02 & Podpisany przycisk „Profil” w nagłówku wszystkich czterech zakładek; w profilu pory posiłków, wielkość liter i wylogowanie. & N & II & krótsza droga do ustawień & \cwT \\
+R03 & „Nie pamiętam hasła”: link do ustawienia nowego hasła wysyłany e-mailem (jednorazowy token w Spring Boot, ważny 30 minut). & Ś & I & odzyskanie konta bez pomocy & -- \\
+R04 & Podpowiedź pola wyszukiwania „Nazwa dania lub składniki”. & N & II & szukanie po nazwie jest oczywiste & \cwT \\
+R05 & Słowa rozpoznane jako składniki zamieniają się w żetony po spacji; pusty wynik proponuje „Szukaj osobno: makaron, pieczarki”. & Ś & I & T3 $-$0,47 s; bez pomyłki ($-$10,96 s) & \cwT \\
+R06 & Dotknięcie aktywnego filtra pozwala zmienić próg (np. 500 zamiast 600 kcal). & N & II & filtr dopasowany do diety & -- \\
+R07 & Kalorie zawsze z odniesieniem: „520 kcal/porcja” na kartach, w przepisie i w filtrze. & N & I & jednoznaczne kalorie & \cwT \\
+R08 & Białko, tłuszcze i węglowodany widoczne od razu pod czasem i kaloriami. & N & II & T3 $-$0,40 s & \cwT \\
+R09 & Podpisy pod ikonami w nagłówkach („Ulubione”, „Więcej”, „Zamknij”). & N & II & zgodność z zasadami z zadania 4 & \cwC \\
+R10 & Dodanie przepisu od innych do planu lub na listę zapisuje jego kopię w książce (komunikat „Przepis zapisano też w Twojej książce”). & Ś & II & plan nie traci przepisów & -- \\
+R11 & Wybór widoczności „Tylko ja” / „Wszyscy użytkownicy RecipeBox” z jednym zdaniem wyjaśnienia. & N & II & świadoma decyzja o publikacji & -- \\
+R12 & Pola obowiązkowe oznaczone gwiazdką z legendą, pola opcjonalne dopiskiem. & N & III & mniej wahania przy zapisie & -- \\
+R13 & Plan w tygodniach kalendarzowych pn--nd z przełącznikiem „Ten tydzień / Następny tydzień”; w sobotę i niedzielę domyślnie następny tydzień; lista z planu dla wybranego tygodnia. & N & I & T5 $-$2,25 s; bez pomyłki ($-$35,20 s) & \cwT \\
+R14 & Przy pierwszym otwarciu planu pytanie „Które posiłki chcesz planować?”; zmiana także w profilu. & N & II & T5 $-$0,90 s & \cwT \\
+R15 & W kroku „Co masz w domu?” przycisk „Mam” przy każdym produkcie; oznaczony produkt jest przekreślony. & N & II & bez pomyłki ($-$45,55 s) & \cwT \\
+R16 & Przełącznik „Ukryj kupione”; odhaczone produkty trafiają do zwiniętej sekcji „W koszyku”. & N & III & krótsza lista w sklepie & -- \\
+R17 & Zamknięcie trybu gotowania z pytaniem „Przerwać gotowanie?”; krok i minutnik zostają zapamiętane, a karta przepisu proponuje „Kontynuuj od kroku 5”; minutnik powiadamia o końcu także poza aplikacją (\texttt{expo-notifications}). & Ś & II & brak utraty postępu & -- \\
+\bottomrule
+\end{xltabular}
+}
+
+Suma zmian czasu przypisanych poprawkom (4,02 s) odpowiada różnicy łącznych czasów KLM wariantów v1 i v2 (tab.~\ref{tab:klm-por}). W wariancie v2 makiety wprowadzono osiem poprawek (R02, R04, R05, R07, R08, R13, R14, R15) i częściowo R09 (podpisany przycisk „Profil”). Rysunek~\ref{fig:v2} pokazuje najważniejsze z nich. Pozostałe poprawki wymagają zmian w API (R03, R10) albo nowych okien (R06, R17).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{img/poprawki-v2.png}
+  \caption{Wariant v2 makiety: podpowiedź przy pustym wyniku i przycisk „Profil”, kalorie na porcję z widocznymi makroskładnikami, plan w tygodniu kalendarzowym z samymi obiadami oraz przycisk „Mam” w kroku „Co masz w domu?”}
+  \label{fig:v2}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\subsection{Wnioski}
+
+\begin{enumerate}[leftmargin=*]
+  \item Makieta realizuje cały przepływ zaplanowany w zadaniu 4: przepis \ra{} plan \ra{} lista zakupów \ra{} gotowanie. W przeglądzie kognitywnym 53\% akcji przeszło bez zastrzeżeń, a tylko 11\% miało problem z pytaniem Q1, więc koncepcja aplikacji i jej metafory są zgodne z celami użytkowników.
+  \item Problemy dotyczą głównie informacji zwrotnej i widoczności akcji. Najpoważniejsze to: wyszukiwanie kilku składników wpisanych ze spacją (P05), kalorie bez odniesienia do porcji (P07), zakres planu niezgodny z tygodniem pn--nd (P13) i brak odzyskiwania hasła (P03).
+  \item KLM pokazał, że ścieżki wprawnego użytkownika są już krótkie: poprawki skracają je łącznie tylko o 1,6\%. Koszt problemów leży w pomyłkach (od 11 do ponad 45 sekund dodatkowej pracy na jedną pomyłkę), dlatego dla tej makiety ważniejsze są wyniki przeglądu kognitywnego i GOMS.
+  \item GOMS wykazał osiem informacji, które użytkownik musi wywnioskować z interfejsu. Wariant v2 usuwa je wszystkie, a w zadaniu rodzica (plan i lista) zmniejsza liczbę wykonanych kroków o 40\%.
+  \item Osiem poprawek wprowadzono już w wariancie v2 makiety. Kolejnym krokiem są testy użyteczności z użytkownikami reprezentującymi trzy persony, zwłaszcza persona seniora, która nie miała reprezentanta w dotychczasowych badaniach. Testy powinny porównać warianty v1 i v2 i sprawdzić metafory, które nie potwierdziły się w zadaniu 4: przekładki, serce i koszyk.
+\end{enumerate}
+\end{document}
