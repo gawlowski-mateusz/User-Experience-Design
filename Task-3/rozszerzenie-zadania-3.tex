@@ -1,0 +1,465 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xltabular}
+\usepackage{enumitem}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\renewcommand{\arraystretch}{1.22}
+\captionsetup{font=small,labelfont=bf}
+\captionsetup[table]{position=top}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% Oznaczenia w przeglądzie kognitywnym
+\definecolor{cwok}{RGB}{0,120,40}
+\definecolor{cwbad}{RGB}{185,0,0}
+\definecolor{cwmid}{RGB}{200,120,0}
+\newcommand{\cwT}{\textcolor{cwok}{\ensuremath{\checkmark}}}
+\newcommand{\cwN}{\textcolor{cwbad}{\ensuremath{\times}}}
+\newcommand{\cwC}{\textcolor{cwmid}{\ensuremath{\sim}}}
+\newcommand{\ra}{\ensuremath{\rightarrow}}
+\newcommand{\menu}{\ensuremath{\vdots}}
+
+% Listy GOMS
+\newlist{goms}{itemize}{4}
+\setlist[goms]{label={},leftmargin=1.3em,itemsep=0pt,topsep=1pt,parsep=0pt}
+\newcommand{\gcel}[1]{\textbf{#1}}
+\newcommand{\gmet}[1]{\textsc{#1}}
+\newcommand{\greg}[1]{\textit{#1}}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries RecipeBox -- kontekst i przypadki użycia\par}
+  \vspace{0.3em}
+  {\large wersja rozszerzona\par}
+  \vspace{0.4em}
+  {\normalsize Projektowanie doświadczeń użytkownika -- uzupełnienie zadania 3\par}
+  {\normalsize Mateusz Gawłowski, Filip Zmyślony\par}
+\end{center}
+
+Dokument rozwija elementy z zadania 3: persony, kontekst użycia, funkcjonalności, przypadki użycia oraz analizy SWOT i QFD. Wcześniejsze ustalenia nie zostały zmienione: numeracja PU1--PU4, historie użytkownika HU1--HU6 i wagi potrzeb z macierzy QFD pozostały takie same, a nowe elementy dopisano. Persony główne opierają się na wywiadach z zadania 2, a persona seniora jest personą uzupełniającą, której założenia należy sprawdzić w badaniach.
+
+\section{Użytkownicy i persony}
+
+Persony z zadania 3 zostały rozbudowane o informacje potrzebne do projektowania i badań: biegłość w obsłudze telefonu, mierzalne cele, frustracje powiązane z wypowiedziami z wywiadów, kluczowe przypadki użycia oraz wymagania wobec interfejsu. Persony nazwano według roli, a nie imieniem, aby opisywały grupę użytkowników, a nie konkretną osobę. Tabela~\ref{tab:zrodla-person} pokazuje, z których wywiadów wynika każda persona.
+
+\begin{center}
+\captionof{table}{Powiązanie person z wywiadami z zadania 2}\label{tab:zrodla-person}
+{\small
+\begin{tabularx}{\textwidth}{@{}L{3.6cm}L{2.6cm}L{3.0cm}Y@{}}
+\toprule
+Persona & Źródło & Rola w projekcie & Kluczowe przypadki użycia \\
+\midrule
+Persona rodzica (40--55 lat) & U1, U2 & persona główna & PU1, PU3, PU4 (także PU7) \\
+Persona młodego dorosłego -- studenta (19--24 lata) & U3, U4 & persona główna & PU2, PU6, PU4 \\
+Persona seniora (65+) & brak wywiadu, persona opracowana przy wsparciu AI & persona uzupełniająca (dostępność) & PU5, PU1, PU7 \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+\subsubsection*{Persona rodzica (persona główna)}
+
+{\small
+\begin{xltabular}{\textwidth}{@{}L{3.3cm}Y@{}}
+\toprule
+Wiek i sytuacja & 40--55 lat. Rodzina czteroosobowa z dziećmi w wieku szkolnym (U1). Praca w stałych godzinach, zwykle 8--16. \\
+Gotowanie & Obiady 6--7 dni w tygodniu (U2). Stały zestaw sprawdzonych dań; nowe przepisy to głównie ciasta i desery (U1). \\
+Planowanie i zakupy & Obiady planowane na cały tydzień, najczęściej w niedzielę wieczorem (U2). Duże zakupy raz w tygodniu, w sobotę, w supermarkecie. \\
+Przepisy dziś & Zeszyt z przepisami i segregator z wydrukami od znajomych (U1, U2), nowe przepisy z Facebooka i blogów kulinarnych. \\
+Technologia & Smartfon z Androidem (ekran ok. 6,5 cala). Komunikatory, media społecznościowe, bankowość, notatki. Średnia biegłość: dotknięcie i przewijanie, rzadko ukryte gesty (przytrzymanie, przesunięcie w bok). Pisze wolniej niż młodsi użytkownicy. \\
+Cele & 1)~W niedzielny wieczór ułożyć obiady na cały tydzień w mniej niż 15 minut. 2)~Mieć jedną kompletną listę na sobotnie zakupy. 3)~Przenieść ulubione przepisy z zeszytu do telefonu. 4)~Wykorzystać to, co zostało w lodówce, i nie wyrzucać jedzenia (U1). \\
+Frustracje & Nie może znaleźć zapisanego przepisu, gdy pamięta składniki, a nie nazwę (U1). Strony z przepisami są przeładowane reklamami (U2). Na liście pisanej z pamięci zawsze czegoś brakuje (U1, U2). Ekran telefonu gaśnie, a przewijanie mokrymi rękami jest kłopotliwe (U1, U2). \\
+Kontekst użycia & Niedziela wieczorem w domu: planowanie. Sobota w supermarkecie: lista zakupów, jedna ręka zajęta wózkiem. Kuchnia: gotowanie z telefonem opartym o ścianę. \\
+Wymagania wobec interfejsu & Opisane przyciski zamiast samych ikon, widoczne akcje bez ukrytych gestów, możliwość cofnięcia zmian, czytelny zakres dat w planie, lista podzielona tak jak sklep. \\
+Cytat (na podstawie U1, U2) & „Plan mam w głowie, ale w sklepie zawsze o czymś zapomnę.” \\
+Miara sukcesu & Plan obiadów i lista zakupów gotowe w mniej niż 10 minut, bez pomocy innych osób, bez pominiętych produktów. \\
+\bottomrule
+\end{xltabular}
+}
+
+\subsubsection*{Persona młodego dorosłego -- studenta (persona główna)}
+
+{\small
+\begin{xltabular}{\textwidth}{@{}L{3.3cm}Y@{}}
+\toprule
+Wiek i sytuacja & 19--24 lata. Studia dzienne i praca dorywcza lub pierwsza praca (U3). Od niedawna mieszka samodzielnie, z partnerem lub ze współlokatorami (U4). Ograniczony budżet na jedzenie. \\
+Gotowanie & 5--6 razy w tygodniu, proste i szybkie dania z łatwo dostępnych składników (U4), często od razu na 2--3 dni (U3). Liczy kalorie i makroskładniki (U3, U4). Kuchnia jest słabo wyposażona (U4). \\
+Planowanie i zakupy & Plan na kilka dni lub bieżący tydzień (U3, U4). Małe, częste zakupy w osiedlowym sklepie; często decyzja „co zrobić z tego, co mam”. \\
+Przepisy dziś & Linki z mediów społecznościowych, zrzuty ekranu, notatki w telefonie (U3). \\
+Technologia & Smartfon z iOS lub Androidem, wysoka biegłość: zna gesty, szybko pisze, oczekuje skrótów, filtrów i trybu ciemnego jak w popularnych aplikacjach. \\
+Cele & 1)~Po zajęciach w ciągu minuty znaleźć danie z tego, co ma w lodówce, gotowe w maks. 30 minut. 2)~Kontrolować kaloryczność i białko. 3)~Zapisywać sprawdzone przepisy innych we własnej książce. 4)~Dodawać składniki do listy jednym dotknięciem (U3). \\
+Frustracje & Długie wstępy i reklamy przed właściwym przepisem (U4). Brak szybkiej informacji o czasie i kaloriach (U4). Aplikacje z wieloma ekranami (U3). Przepisy wymagające sprzętu, którego nie ma (U4). \\
+Kontekst użycia & W drodze (komunikacja miejska, telefon w jednej ręce): szukanie dania. Osiedlowy sklep: krótka lista. Kuchnia: odczytywanie kroków, często gotowanie we dwoje. \\
+Wymagania wobec interfejsu & Szybkie filtry dostępne bez otwierania dodatkowych okien, czas i kalorie na kartach wyników, mało ekranów, możliwość wpisania kilku składników naraz. \\
+Cytat (na podstawie U3, U4) & „Chcę wpisać, co mam w lodówce, i od razu zobaczyć, co zrobię w pół godziny.” \\
+Miara sukcesu & Od otwarcia aplikacji do instrukcji gotowania w czasie poniżej 1 minuty. \\
+\bottomrule
+\end{xltabular}
+}
+
+\subsubsection*{Persona seniora (persona uzupełniająca)}
+
+{\small
+\begin{xltabular}{\textwidth}{@{}L{3.3cm}Y@{}}
+\toprule
+Wiek i sytuacja & 65+, na emeryturze, mieszka samodzielnie. Gotuje dla siebie, a w weekendy dla rodziny. \\
+Gotowanie & Tradycyjne dania i wypieki według rodzinnych przepisów, często długich i wieloetapowych. \\
+Planowanie i zakupy & Zakupy kilka razy w tygodniu, bez spisanego planu. \\
+Przepisy dziś & Stary zeszyt z rodzinnymi przepisami, który się niszczy. \\
+Technologia & Smartfon od niedawna. Komunikator, rozmowy wideo, galeria zdjęć. Powiększona czcionka systemowa (150--200\%). Pisze powoli, nie zna ukrytych gestów, obawia się, że „coś zepsuje”. \\
+Cele & 1)~Zachować rodzinne przepisy w jednym miejscu i móc przekazać je bliskim (np. przez bibliotekę publiczną). 2)~Gotować, patrząc na telefon, bez szukania składników w długim tekście. \\
+Frustracje & Drobny tekst, ikony bez podpisów, ekran gasnący podczas gotowania, angielskie nazwy, zakładanie kont i zapamiętywanie haseł. \\
+Kontekst użycia & Kuchnia: telefon oparty o pojemnik na blacie, ręce w mące. Dom: spokojne przepisywanie przepisów z zeszytu. \\
+Wymagania wobec interfejsu & Duże pola dotyku, podpisy pod ikonami, wysoki kontrast, potwierdzenie każdego zapisu, możliwość cofnięcia, układ działający przy powiększonej czcionce. \\
+Założenia do weryfikacji & Z1: seniorzy korzystają z powiększonej czcionki systemowej. Z2: rejestracja e-mailem i hasłem jest dla nich barierą. Z3: tryb gotowania jest dla nich ważniejszy niż plan. \\
+Miara sukcesu & Samodzielne założenie konta i przejście przez cały przepis w trybie gotowania bez pomocy. \\
+\bottomrule
+\end{xltabular}
+}
+
+\textbf{Ocena persony seniora} (podtrzymana z zadania 3). Persona pomaga uwzględnić dostępność interfejsu, ale opiera się na założeniach, a nie na wywiadach. Założenia Z1--Z3 należy sprawdzić w badaniach użyteczności z udziałem osób w wieku 65+.
+
+\subsubsection*{Kontekst użycia (rozszerzony)}
+
+Tabela z etapu 3 została uzupełniona o czwarty kontekst (w drodze) oraz o czynniki, które wydłużają obsługę aplikacji w danym miejscu.
+
+\begin{center}
+\captionof{table}{Konteksty użycia RecipeBox}\label{tab:kontekst}
+{\small
+\begin{tabularx}{\textwidth}{@{}L{1.9cm}L{4.2cm}YL{3.0cm}@{}}
+\toprule
+Miejsce & Warunki & Wymaganie dla interfejsu & Czynniki wydłużające obsługę \\
+\midrule
+Kuchnia & Zajęte lub brudne ręce, telefon na blacie, uwaga podzielona między gotowanie a ekran & Jeden krok na ekranie, duże przyciski, ekran nie gaśnie, składniki przy kroku & powrót ręki z blatu do telefonu, silne rozproszenie uwagi \\
+Sklep & Ruch, jedna ręka zajęta, hałas, słaby zasięg & Lista według działów sklepu, duże pola zaznaczania, działanie bez internetu & przenoszenie wzroku między telefonem a półką, lekkie rozproszenie \\
+Dom & Spokojne planowanie, więcej czasu & Wygodne filtry, przejrzysty plan tygodnia, szybkie wpisywanie & brak (warunki bazowe) \\
+W drodze & Telefon w jednej ręce, krótkie sesje & Szybkie filtry w zasięgu kciuka, mało ekranów & obsługa jedną ręką \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+% ---------------------------------------------------------------------
+\section{Funkcjonalności}
+
+Lista z etapu 3 została rozbita na funkcjonalności F1--F7 z zakresem szczegółowym i priorytetem w skali MoSCoW (\textit{Must}, \textit{Should}, \textit{Could}, \textit{Won't}). Widok gotowania, który w etapie 3 był opisany jako część ekranu przepisu, wyodrębniono jako F7, bo ma własne wymagania i osobny przypadek użycia.
+
+{\small
+\begin{xltabular}{\textwidth}{@{}L{0.6cm}L{2.5cm}YL{1.3cm}L{1.3cm}@{}}
+\caption{Funkcjonalności RecipeBox}\label{tab:funkcje}\\
+\toprule
+ID & Funkcjonalność & Zakres szczegółowy & PU & Priorytet \\
+\midrule
+\endfirsthead
+\toprule
+ID & Funkcjonalność & Zakres szczegółowy & PU & Priorytet \\
+\midrule
+\endhead
+F1 & Konto użytkownika & Rejestracja e-mailem i hasłem (min. 8 znaków, co najmniej jedna cyfra), logowanie, sesja zapamiętana w \texttt{expo-secure-store}, wylogowanie. Profil: wybór pór posiłków widocznych w planerze, motyw jasny/ciemny. & PU5 & Must \\
+F2 & Własna książka przepisów & Dodawanie, edycja, usuwanie i wyświetlanie przepisu. Pola: nazwa, kategoria, czas, liczba porcji, składniki (ilość, jednostka, nazwa), kroki, wartości odżywcze (opcjonalne), widoczność (prywatny/publiczny, domyślnie prywatny). & PU1 & Must \\
+F3 & Publiczna biblioteka & Przeglądanie przepisów udostępnionych przez innych, zapis niezależnej kopii we własnej książce. Autor może ukryć lub usunąć swój przepis, a zapisane kopie zostają u użytkowników. & PU6 & Must \\
+F4 & Wyszukiwanie i filtry & Szukanie po nazwie i składnikach. Filtry: kategoria, maksymalny czas, maksymalna kaloryczność, składniki. Zakres: własne, publiczne lub wszystkie. & PU2, PU6 & Must \\
+F5 & Planer posiłków & Widok tygodnia z porami posiłków, przypisanie przepisu z planera lub z ekranu przepisu, zmiana, przeniesienie i usunięcie pozycji. & PU3 & Must \\
+F6 & Lista zakupów & Generowanie z planu lub z wybranych przepisów, sumowanie ilości o zgodnych jednostkach (niezgodne pozostają osobnymi ilościami), edycja, oznaczanie kupionych produktów. & PU4 & Must \\
+F7 & Tryb gotowania & Część ekranu przepisu: jeden krok na ekranie, duża czcionka, numer kroku, składniki danego kroku, ekran nie gaśnie (\texttt{expo-keep-awake}). & PU7 & Must \\
+\midrule
+-- & Przeliczanie porcji & Zmiana liczby porcji przelicza ilości składników w widoku przepisu. & PU6, PU7 & Could \\
+-- & Udostępnianie listy & Wspólna lista zakupów dla domowników. & PU4 & Could \\
+-- & Filtr sprzętu kuchennego & Wykluczenie przepisów wymagających sprzętu, którego użytkownik nie ma (U4). & PU2 & Could \\
+-- & Import przepisu z linku & Pobranie przepisu ze strony WWW. Wykluczone przez specyfikację (brak integracji z zewnętrznymi serwisami). & PU1 & Won't \\
+\bottomrule
+\end{xltabular}
+}
+
+
+% ---------------------------------------------------------------------
+\section{Historie i przypadki użycia}
+
+Historie HU1--HU6 z etapu 3 pozostają bez zmian. Dodano HU7: \textit{„Jako osoba gotująca chcę widzieć kolejne kroki dużą czcionką i dotykać ekranu tylko wtedy, gdy to konieczne, aby wygodnie gotować z telefonem.”}
+
+Przypadki PU1--PU4 z etapu 3 opisano szczegółowo, a brakujące historie pokryto nowymi przypadkami: PU5 (konto, HU1), PU6 (zapis przepisu z biblioteki, HU3) i PU7 (gotowanie krok po kroku, HU7). Opisy określają \textbf{zachowanie docelowe} aplikacji.
+
+\begin{center}
+\captionof{table}{Macierz powiązań przypadków użycia}\label{tab:macierz-pu}
+{\small
+\begin{tabularx}{\textwidth}{@{}L{4.8cm}L{2.6cm}C{1.1cm}C{1.6cm}Y@{}}
+\toprule
+Przypadek użycia & Persona & HU & Funkcje & Kontekst \\
+\midrule
+PU1: dodanie przepisu & rodzic, senior & HU2 & F2 & dom \\
+PU2: wyszukanie dania & młody dorosły & HU4 & F4 & w drodze, dom \\
+PU3: ułożenie jadłospisu & rodzic & HU5 & F5 & dom \\
+PU4: lista zakupów & rodzic, młody dorosły & HU6 & F6 & dom, sklep \\
+PU5: założenie konta i logowanie & senior (wszyscy) & HU1 & F1 & dom \\
+PU6: zapis przepisu z biblioteki & młody dorosły & HU3 & F3, F4 & dom \\
+PU7: gotowanie krok po kroku & senior, rodzic & HU7 & F7 & kuchnia \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+\newcommand{\pukrok}{\newline}
+
+\subsubsection*{PU1: Dodanie własnego przepisu}
+{\small
+\begin{xltabular}{\textwidth}{@{}L{3.3cm}Y@{}}
+\toprule
+Aktor / persona & Zalogowany użytkownik / persona rodzica (również persona seniora) \\
+Warunki początkowe & Użytkownik jest zalogowany i znajduje się w zakładce „Przepisy”. \\
+Wyzwalacz & Chce przenieść przepis z zeszytu albo zapisać nowy. \\
+Przebieg główny & 1.~Użytkownik wybiera „Dodaj przepis”.\pukrok 2.~System wyświetla formularz.\pukrok 3.~Użytkownik wpisuje nazwę, wybiera kategorię, podaje czas i liczbę porcji.\pukrok 4.~Dodaje kolejne składniki (ilość, jednostka, nazwa).\pukrok 5.~Dodaje kolejne kroki przygotowania.\pukrok 6.~Opcjonalnie podaje wartości odżywcze i ustawia widoczność.\pukrok 7.~Zapisuje przepis.\pukrok 8.~System sprawdza dane, zapisuje przepis, wraca do listy z komunikatem „Zapisano przepis” i wyróżnia nowy przepis. \\
+Przebiegi alternatywne & 3a.~Użytkownik nie zna czasu lub kalorii: pola opcjonalne zostają puste.\pukrok 6a.~Użytkownik oznacza przepis jako publiczny: przepis pojawia się w bibliotece.\pukrok 7a.~Użytkownik rezygnuje: system pyta, czy odrzucić wprowadzone dane.\pukrok Edycja i usunięcie: z ekranu przepisu (menu \menu), usunięcie z potwierdzeniem i informacją, czy przepis jest w planie. \\
+Wyjątki & 8a.~Brak wymaganych danych (nazwa, co najmniej jeden składnik i jeden krok): system wskazuje pole i przewija do niego.\pukrok 8b.~Brak połączenia: formularz zostaje zachowany, system proponuje ponowienie zapisu. \\
+Warunki końcowe & Przepis jest w książce użytkownika i można go wyszukać oraz dodać do planera. \\
+\bottomrule
+\end{xltabular}
+}
+
+\subsubsection*{PU2: Wyszukanie dania}
+{\small
+\begin{xltabular}{\textwidth}{@{}L{3.3cm}Y@{}}
+\toprule
+Aktor / persona & Zalogowany użytkownik / persona młodego dorosłego \\
+Warunki początkowe & W książce użytkownika lub w bibliotece są przepisy. \\
+Wyzwalacz & Użytkownik chce szybko wybrać danie, np. z produktów, które ma w domu. \\
+Przebieg główny & 1.~Użytkownik otwiera zakładkę „Szukaj”.\pukrok 2.~Wpisuje nazwę dania lub składniki.\pukrok 3.~Opcjonalnie ustawia filtry: kategorię, maksymalny czas, maksymalną kaloryczność.\pukrok 4.~System pokazuje wyniki z czasem, kaloriami i oznaczeniem źródła (własny/publiczny).\pukrok 5.~Użytkownik wybiera wynik, a system otwiera przepis. \\
+Przebiegi alternatywne & 2a.~Użytkownik przegląda przepisy według kategorii bez wpisywania tekstu.\pukrok 4a.~Użytkownik zawęża zakres do przepisów własnych lub publicznych. \\
+Wyjątki & 4b.~Brak wyników: system informuje, które filtry zawężają wynik, pozwala usunąć je jednym dotknięciem i proponuje rozszerzenie zakresu. \\
+Warunki końcowe & Otwarty przepis spełnia kryteria użytkownika. \\
+\bottomrule
+\end{xltabular}
+}
+
+\subsubsection*{PU3: Ułożenie jadłospisu}
+{\small
+\begin{xltabular}{\textwidth}{@{}L{3.3cm}Y@{}}
+\toprule
+Aktor / persona & Zalogowany użytkownik / persona rodzica \\
+Warunki początkowe & W książce jest co najmniej jeden przepis. \\
+Wyzwalacz & Użytkownik planuje posiłki na najbliższe dni. \\
+Przebieg główny & 1.~Użytkownik otwiera zakładkę „Planer”.\pukrok 2.~System pokazuje dni z wybranymi porami posiłków.\pukrok 3.~Użytkownik wybiera dzień i porę („+”).\pukrok 4.~System pokazuje listę przepisów z sekcją ostatnio używanych i wyszukiwaniem.\pukrok 5.~Użytkownik wybiera przepis, a system zapisuje go w planie.\pukrok 6.~Kroki 3--5 powtarza dla kolejnych dni. \\
+Przebiegi alternatywne & 3a.~Użytkownik dodaje przepis z ekranu przepisu („Do planera”) i wybiera dzień oraz porę.\pukrok 5a.~Użytkownik zmienia przepis w pozycji, przenosi ją na inny dzień lub usuwa (z możliwością cofnięcia). \\
+Wyjątki & 5b.~Wybrany dzień już minął: system ostrzega.\pukrok 5c.~Usuwany z książki przepis jest w planie: system pokazuje, których pozycji to dotyczy. \\
+Warunki końcowe & Plan jest zapisany i może posłużyć do wygenerowania listy zakupów (PU4). \\
+\bottomrule
+\end{xltabular}
+}
+
+\subsubsection*{PU4: Lista zakupów}
+{\small
+\begin{xltabular}{\textwidth}{@{}L{3.3cm}Y@{}}
+\toprule
+Aktor / persona & Zalogowany użytkownik / persona rodzica (również persona młodego dorosłego) \\
+Warunki początkowe & W planerze są zapisane potrawy albo użytkownik wybrał przepisy. \\
+Wyzwalacz & Użytkownik przygotowuje się do zakupów. \\
+Przebieg główny & 1.~Użytkownik otwiera zakładkę „Zakupy” i wybiera „Utwórz listę z planera”.\pukrok 2.~System pokazuje zakres dni i potrawy (wszystkie zaznaczone).\pukrok 3.~Użytkownik może wykluczyć potrawy.\pukrok 4.~System tworzy listę: sumuje ilości o zgodnych jednostkach, a ilości o niezgodnych jednostkach zostawia osobno.\pukrok 5.~Użytkownik usuwa zbędne pozycje i dodaje własne.\pukrok 6.~W sklepie oznacza kupione produkty, które przenoszą się na dół listy. \\
+Przebiegi alternatywne & 1a.~Lista z pojedynczego przepisu („Do listy” na ekranie przepisu).\pukrok 5a.~Po zmianie planu użytkownik generuje listę ponownie, a ręczne zmiany zostają zachowane. \\
+Wyjątki & 6a.~Brak internetu w sklepie: lista jest dostępna z pamięci urządzenia, a zmiany synchronizują się po odzyskaniu połączenia. \\
+Warunki końcowe & Lista jest kompletna, a kupione produkty są oznaczone. \\
+\bottomrule
+\end{xltabular}
+}
+
+\subsubsection*{PU5: Założenie konta i logowanie}
+{\small
+\begin{xltabular}{\textwidth}{@{}L{3.3cm}Y@{}}
+\toprule
+Aktor / persona & Nowy użytkownik / persona seniora (dotyczy wszystkich) \\
+Warunki początkowe & Aplikacja jest zainstalowana, użytkownik nie ma konta. \\
+Wyzwalacz & Pierwsze uruchomienie aplikacji. \\
+Przebieg główny & 1.~System pokazuje ekran startowy z opcjami „Zaloguj się” i „Utwórz konto”.\pukrok 2.~Użytkownik wybiera „Utwórz konto”.\pukrok 3.~Podaje e-mail i hasło. Wymagania hasła są widoczne.\pukrok 4.~System sprawdza dane, tworzy konto, loguje użytkownika (token w \texttt{expo-secure-store}) i pokazuje pustą książkę z podpowiedzią „Dodaj pierwszy przepis lub przeglądaj publiczne”. \\
+Przebiegi alternatywne & 2a.~Użytkownik ma konto i loguje się.\pukrok 4a.~Przy kolejnych uruchomieniach nie trzeba się logować.\pukrok 5.~Wylogowanie z ekranu profilu. \\
+Wyjątki & 4b.~Adres e-mail jest zajęty: komunikat przy polu z odnośnikiem do logowania.\pukrok 4c.~Hasło nie spełnia wymagań: system wskazuje niespełniony warunek.\pukrok Odzyskiwanie hasła jest poza zakresem v1. \\
+Warunki końcowe & Konto jest utworzone, a użytkownik zalogowany. \\
+\bottomrule
+\end{xltabular}
+}
+
+\subsubsection*{PU6: Zapisanie przepisu z biblioteki publicznej}
+{\small
+\begin{xltabular}{\textwidth}{@{}L{3.3cm}Y@{}}
+\toprule
+Aktor / persona & Zalogowany użytkownik / persona młodego dorosłego \\
+Warunki początkowe & W bibliotece są przepisy udostępnione przez innych użytkowników. \\
+Wyzwalacz & Użytkownik znalazł lub dostał polecenie przepisu, który chce zachować. \\
+Przebieg główny & 1.~Użytkownik wyszukuje lub przegląda przepisy publiczne.\pukrok 2.~Otwiera przepis (autor, czas, kalorie).\pukrok 3.~Wybiera „Zapisz w mojej książce”.\pukrok 4.~System tworzy niezależną kopię, potwierdza zapis i pozwala przejść do kopii.\pukrok 5.~Użytkownik może edytować kopię, a oryginał pozostaje bez zmian. \\
+Przebiegi alternatywne & 3a.~Przepis jest już zapisany: system pokazuje „Zapisano” i odnośnik do kopii zamiast tworzyć duplikat. \\
+Wyjątki & 3b.~Autor ukrył lub usunął oryginał: kopia pozostaje w książce użytkownika. \\
+Warunki końcowe & Kopia przepisu znajduje się w książce użytkownika. \\
+\bottomrule
+\end{xltabular}
+}
+
+\subsubsection*{PU7: Gotowanie krok po kroku}
+{\small
+\begin{xltabular}{\textwidth}{@{}L{3.3cm}Y@{}}
+\toprule
+Aktor / persona & Zalogowany użytkownik / persona seniora (również persona rodzica) \\
+Warunki początkowe & Użytkownik otworzył przepis (własny lub publiczny). \\
+Wyzwalacz & Rozpoczęcie gotowania. \\
+Przebieg główny & 1.~Użytkownik wybiera „Gotuj”.\pukrok 2.~System włącza tryb gotowania: jeden krok na ekranie, duża czcionka, numer kroku („Krok 3 z 7”), składniki tego kroku. Ekran nie gaśnie.\pukrok 3.~Użytkownik przechodzi do kolejnych kroków („Dalej”, „Wstecz” albo przesunięcie palcem).\pukrok 4.~W razie potrzeby wyświetla pełną listę składników.\pukrok 5.~Po ostatnim kroku wybiera „Zakończ”, a system przywraca normalne wygaszanie ekranu. \\
+Przebiegi alternatywne & 3a.~Użytkownik wychodzi z trybu w trakcie gotowania: system zapamiętuje krok i pozwala kontynuować. \\
+Wyjątki & 2a.~Powiększona czcionka systemowa (do 200\%): tekst kroku można przewijać, a przyciski pozostają widoczne. \\
+Warunki końcowe & Przepis został wykonany, ekran wygasa jak zwykle. \\
+\bottomrule
+\end{xltabular}
+}
+
+% ---------------------------------------------------------------------
+\section{Analiza SWOT}
+
+Analiza z etapu 3 została rozwinięta: każdy element ma uzasadnienie lub źródło (wywiad, specyfikacja, analiza konkurencji), a na końcu dodano strategie TOWS.
+
+{\small
+\begin{xltabular}{\textwidth}{@{}YY@{}}
+\caption{Analiza SWOT aplikacji RecipeBox}\label{tab:swot}\\
+\toprule
+\textbf{Mocne strony (S)} & \textbf{Słabe strony (W)} \\
+\midrule
+S1.~Jedno miejsce na przepisy, plan posiłków i zakupy, ciągły przepływ przepis \ra{} planer \ra{} lista (U1, U2, pyt.~8).\newline
+S2.~Prosty interfejs z czterema zakładkami: Przepisy, Szukaj, Planer, Zakupy.\newline
+S3.~Tryb gotowania bez reklam, z ekranem, który nie gaśnie (U1, U4).\newline
+S4.~Połączenie prywatnej książki i publicznej biblioteki z zapisem kopii.\newline
+S5.~Niezależność od robota kuchennego i brak subskrypcji (w odróżnieniu od Cookidoo i Monsieur Cuisine).\newline
+S6.~Filtry czasu i kalorii (U3, U4).\newline
+S7.~Jedna baza kodu dla Androida i iOS (React Native, Expo), co przyspiesza poprawki po testach.
+&
+W1.~Przepisy trzeba wpisywać ręcznie (brak importu z WWW i ze zdjęć). Dodanie jednego przepisu zajmuje ponad 2 minuty.\newline
+W2.~Na starcie biblioteka publiczna jest mała.\newline
+W3.~Aplikacja wymaga połączenia z internetem (REST API), co utrudnia korzystanie z listy w sklepie przy słabym zasięgu.\newline
+W4.~Biblioteka nie ma moderacji treści.\newline
+W5.~Wartości odżywcze wpisują autorzy przepisów, więc mogą być niedokładne.\newline
+W6.~Brak przeliczania porcji i scalania jednostek na liście zakupów.\newline
+W7.~Dwuosobowy zespół, co ogranicza skalę testów.
+\\
+\midrule
+\textbf{Szanse (O)} & \textbf{Zagrożenia (T)} \\
+\midrule
+O1.~Rośnie popularność planowania posiłków i ograniczania marnowania żywności (U1, U3).\newline
+O2.~Gotowanie na kilka dni jest popularne wśród młodych dorosłych (U3).\newline
+O3.~Biblioteka może rosnąć dzięki użytkownikom i zawierać domowe przepisy, których nie ma w bazach producentów.\newline
+O4.~Coraz więcej seniorów korzysta ze smartfonów, a mało aplikacji kulinarnych jest do nich dostosowanych.\newline
+O5.~Możliwe rozszerzenia w kolejnych wersjach: wspólna lista dla domowników, przeliczanie porcji.\newline
+O6.~Rośnie znaczenie dostępności cyfrowej (WCAG 2.2), co wyróżnia dostępne aplikacje.
+&
+T1.~Konkurencja znanych aplikacji z dużymi bazami przepisów (Samsung Food, Cookidoo, Mealime).\newline
+T2.~Małe zainteresowanie dzieleniem się przepisami, a przez to pusta biblioteka.\newline
+T3.~Błędne dane o składnikach i kaloriach od innych użytkowników obniżają zaufanie.\newline
+T4.~Przyzwyczajenie do zeszytu i notatek w telefonie utrudnia zmianę nawyków (U1, U2).\newline
+T5.~Bez moderacji w bibliotece mogą pojawić się treści niskiej jakości lub kopiowane z blogów.\newline
+T6.~Obowiązkowa rejestracja zniechęca część osób przy pierwszym uruchomieniu.
+\\
+\bottomrule
+\end{xltabular}
+}
+
+\begin{center}
+\captionof{table}{Strategie TOWS wynikające z analizy SWOT}\label{tab:tows}
+{\small
+\begin{tabularx}{\textwidth}{@{}L{2.6cm}Y@{}}
+\toprule
+Strategia & Działania \\
+\midrule
+SO (S1, O1) & Wykorzystać ciągły przepływ planer \ra{} lista do ograniczania marnowania: przed wygenerowaniem listy użytkownik zaznacza produkty, które ma w domu. \\
+WO (W2, O3) & Zasilić bibliotekę na starcie ok. 50 sprawdzonymi przepisami autorów i znajomych, a nowym użytkownikom podpowiadać publikację własnych przepisów. \\
+ST (S3, S5, T1) & Podkreślać w komunikacji to, czego nie ma konkurencja: tryb gotowania bez reklam, brak opłat i niezależność od sprzętu. Sprawdzić tryb gotowania w realnych warunkach kuchennych. \\
+WT (W3, W5, T3) & Przechowywać listę zakupów w pamięci urządzenia. Oznaczać wartości odżywcze jako „podane przez autora”. Wcześnie sprawdzić w testach rejestrację (T6). \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+% ---------------------------------------------------------------------
+\section{Analiza QFD}
+\label{sec:qfd}
+
+Macierz z etapu 3 obejmowała cztery potrzeby i trzy funkcje. Rozszerzona macierz obejmuje osiem potrzeb (N1--N8) i wszystkie funkcjonalności F1--F7. Skala wag i powiązań się nie zmieniła: waga 1--5, powiązanie 0 (brak), 1 (słabe), 3 (średnie), 9 (silne). Wagi i powiązania potrzeb N1--N4 z funkcjami F4--F6 są takie same jak w etapie 3.
+
+\begin{center}
+\captionof{table}{Wagi potrzeb użytkowników i ich źródła}\label{tab:qfd-wagi}
+{\small
+\begin{tabularx}{\textwidth}{@{}L{0.7cm}L{6.2cm}C{1cm}Y@{}}
+\toprule
+ID & Potrzeba & Waga & Źródło (wywiad, pytanie) \\
+\midrule
+N1 & Szybko znaleźć przepis & 5 & U1 (pyt.~3), U3, U4 (pyt.~3, 8) \\
+N2 & Sprawnie zaplanować posiłki & 4 & U2, U3, U4 (pyt.~5) \\
+N3 & Nie przepisywać składników na listę & 5 & U1, U2 (pyt.~6, 8), U3 (pyt.~8) \\
+N4 & Mało działań na telefonie & 5 & U3, U4 (pyt.~7) \\
+N5 & Wygodnie korzystać z przepisu podczas gotowania & 4 & U1, U2 (pyt.~7), U4 (pyt.~8) \\
+N6 & Mieć wszystkie przepisy w jednym miejscu & 4 & U1 (pyt.~1, 8), U2, U3 (pyt.~1) \\
+N7 & Znać czas przygotowania i wartości odżywcze & 3 & U3 (pyt.~5), U4 (pyt.~3, 8) \\
+N8 & Czytelny i dostępny interfejs & 3 & U2 (pyt.~7), persona seniora (założenie) \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+\begin{center}
+\captionof{table}{Rozszerzona macierz QFD (potrzeby $\times$ funkcjonalności)}\label{tab:qfd}
+{\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{@{}YC{0.8cm}*{7}{C{1.05cm}}@{}}
+\toprule
+Potrzeba & Waga & F1 Konto & F2 Książka & F3 Bibl. & F4 Szukaj & F5 Planer & F6 Lista & F7 Gotow. \\
+\midrule
+N1 Szybko znaleźć przepis & 5 & 0 & 3 & 3 & 9 & 1 & 0 & 0 \\
+N2 Sprawnie zaplanować posiłki & 4 & 0 & 1 & 1 & 1 & 9 & 3 & 0 \\
+N3 Nie przepisywać składników & 5 & 0 & 3 & 1 & 0 & 3 & 9 & 0 \\
+N4 Mało działań na telefonie & 5 & 1 & 1 & 1 & 3 & 3 & 3 & 3 \\
+N5 Wygoda podczas gotowania & 4 & 0 & 1 & 0 & 0 & 0 & 0 & 9 \\
+N6 Przepisy w jednym miejscu & 4 & 3 & 9 & 9 & 3 & 0 & 0 & 0 \\
+N7 Czas i wartości odżywcze & 3 & 0 & 3 & 1 & 9 & 1 & 0 & 1 \\
+N8 Czytelność i dostępność & 3 & 1 & 3 & 1 & 1 & 3 & 3 & 9 \\
+\midrule
+\textbf{Suma ważona} & & \textbf{20} & \textbf{97} & \textbf{71} & \textbf{106} & \textbf{83} & \textbf{81} & \textbf{81} \\
+Udział [\%] & & 3,7 & 18,0 & 13,2 & 19,7 & 15,4 & 15,0 & 15,0 \\
+Ranking & & 7 & 2 & 6 & 1 & 3 & 4--5 & 4--5 \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+Dla potrzeb N1--N4 sumy funkcji wyszukiwania, planera i listy wynoszą tak jak w etapie 3: 64, 71 i 72. Po dodaniu potrzeb N5--N8 na pierwsze miejsce przesuwa się wyszukiwanie, bo odpowiada również na potrzebę informacji o czasie i kaloriach (N7). Wysoko jest też książka przepisów, związana z potrzebą jednego miejsca na przepisy (N6). Planer, lista zakupów i tryb gotowania mają zbliżone wagi (15--15,4\%). Konto użytkownika jest konieczne, ale samo nie zaspokaja żadnej potrzeby, dlatego ma najniższy udział.
+
+\textbf{Charakterystyki projektowe.} Druga część macierzy QFD (\textit{jak} realizować potrzeby) zawiera mierzalne cele dla interfejsu. Są one punktem odniesienia przy ocenie prototypu.
+
+\begin{center}
+\captionof{table}{Charakterystyki projektowe i wartości docelowe}\label{tab:qfd-how}
+{\small
+\begin{tabularx}{\textwidth}{@{}L{1.9cm}YL{4.2cm}@{}}
+\toprule
+Funkcja & Charakterystyka projektowa & Wartość docelowa \\
+\midrule
+F1 Konto & Liczba pól formularza rejestracji & $\leq$ 2 pola, komunikat błędu przy polu \\
+F2 Książka & Liczba dotknięć i gestów na jeden składnik (poza wpisywaniem tekstu) & $\leq$ 2 \\
+F3 Biblioteka & Liczba dotknięć potrzebnych do zapisania kopii z ekranu przepisu & 1 \\
+F4 Szukaj & Liczba dotknięć i gestów od zakładki „Przepisy” do otwarcia przepisu z dwoma filtrami & $\leq$ 6 \\
+F5 Planer & Dotknięcia potrzebne do przypisania dania / przeniesienia pozycji & $\leq$ 3 / $\leq$ 3 \\
+F6 Lista & Dotknięcia do wygenerowania listy; możliwość cofnięcia usunięcia & $\leq$ 3; tak \\
+F7 Gotowanie & Dotknięcia na krok; dodatkowe dotknięcia, aby sprawdzić składnik kroku & 1; 0 \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+\end{document}
