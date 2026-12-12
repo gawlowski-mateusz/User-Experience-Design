@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RecipeBox – wideotutorial</title>
+<style>
+  :root {
+    --acc: #A8432C; --acc-l: #F6E3DC; --ink: #222; --mute: #5E5E5E; --card: #F4F1EC; --bg: #FBF8F5; --line: #D6D0C7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --acc: #FFB59C; --acc-l: #4A2E26; --ink: #EDE7E2; --mute: #CFC6BE; --card: #2E2A27; --bg: #1C1A18; --line: #4A443F; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Roboto, system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+  header { padding: 16px 20px 0; max-width: 1100px; margin: 0 auto; }
+  h1 { margin: 0; font-size: 26px; }
+  header p { margin: 4px 0 0; color: var(--mute); }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px 20px 24px; display: grid; grid-template-columns: minmax(260px, 360px) 1fr; gap: 28px; align-items: start; }
+  .phone { position: relative; border-radius: 36px; padding: 10px; background: #1E1C1A; box-shadow: 0 18px 50px rgba(0,0,0,.25); }
+  .phone img { display: block; width: 100%; border-radius: 28px; aspect-ratio: 390 / 844; object-fit: cover; background: #fff; transition: opacity .35s; }
+  .phone img.fade { opacity: 0; }
+  .side { display: flex; flex-direction: column; gap: 16px; }
+  .chapter { color: var(--acc); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: 14px; }
+  .caption { font-size: 26px; line-height: 1.35; font-weight: 600; min-height: 140px; }
+  .progress { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .progress div { height: 100%; width: 0; background: var(--acc); transition: width .2s linear; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  button { font: inherit; font-size: 16px; min-height: 48px; padding: 0 18px; border-radius: 24px; border: 1.5px solid var(--acc); background: transparent; color: var(--acc); cursor: pointer; }
+  button.main { background: var(--acc); color: #fff; }
+  @media (prefers-color-scheme: dark) { button.main { color: #5A1B0B; } }
+  button:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+  .count { color: var(--mute); margin-left: auto; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; }
+  nav button { min-height: 40px; font-size: 14px; border-color: var(--line); color: var(--ink); }
+  nav button.on { background: var(--acc-l); border-color: var(--acc); color: var(--acc); font-weight: 700; }
+  .note { font-size: 14px; color: var(--mute); background: var(--card); border-radius: 12px; padding: 12px 14px; }
+  label { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; }
+  @media (max-width: 760px) {
+    main { grid-template-columns: 1fr; }
+    .phone { max-width: 340px; margin: 0 auto; }
+    .caption { font-size: 21px; min-height: 0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>RecipeBox – wideotutorial</h1>
+  <p>Samouczek w 7 rozdziałach (ok. 3 minuty). Ekrany pochodzą z działającej aplikacji.</p>
+</header>
+<main>
+  <div class="phone"><img id="frame" alt=""></div>
+  <div class="side">
+    <nav id="chapters" aria-label="Rozdziały"></nav>
+    <div class="chapter" id="chapter"></div>
+    <div class="caption" id="caption" aria-live="polite"></div>
+    <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+    <div class="controls">
+      <button id="prev" aria-label="Poprzednia scena">◀ Wstecz</button>
+      <button id="play" class="main">▶ Odtwórz</button>
+      <button id="next" aria-label="Następna scena">Dalej ▶</button>
+      <label><input type="checkbox" id="voice"> Lektor</label>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="note">
+      Sterowanie: spacja – odtwórz / pauza, strzałki ← → – poprzednia / następna scena.
+      „Lektor” czyta napisy głosem przeglądarki (wymaga polskiego głosu w systemie).
+    </div>
+  </div>
+</main>
+<script>
+const IMG = '../docs/img/';
+const SCENES = [
+  ['Konto', '01-start', 'RecipeBox to Twoja książka kucharska, plan obiadów i lista zakupów. Na początek dotknij „Utwórz konto”.'],
+  ['Konto', '02-register', 'Wpisz adres e-mail i hasło. Wymagania hasła odhaczają się na zielono podczas pisania.'],
+  ['Konto', '03-welcome-1', 'Po pierwszym zalogowaniu zobaczysz krótki samouczek. Już tutaj możesz wybrać większe litery.'],
+  ['Przepisy', '07-book', 'Zakładka „Przepisy” to Twoja książka. Przekładki pokazują rodzaje dań, a serce – ulubione przepisy.'],
+  ['Przepisy', '15-form-top', '„Dopisz przepis” otwiera formularz. Pola z gwiazdką są obowiązkowe, resztę możesz pominąć.'],
+  ['Przepisy', '16-form-ingredients', 'Składniki pisz jak w zeszycie, jeden w linijce. Pod każdą linijką widać, co aplikacja rozpoznała.'],
+  ['Przepisy', '08-recipe-top', 'Karta przepisu: czas, kalorie na porcję i wartości odżywcze na górze, a na dole trzy przyciski akcji.'],
+  ['Szukaj', '10-search', 'W zakładce „Szukaj” wpisz składniki – zamienią się w żetony. Filtry czasu i kalorii włączysz jednym dotknięciem.'],
+  ['Szukaj', '11-search-threshold', 'Dotknij włączonego filtra, aby zmienić jego próg albo go wyłączyć.'],
+  ['Szukaj', '12-recipe-others', 'Przepis od innej osoby zapiszesz przyciskiem „Przepisz do mojej książki”.'],
+  ['Plan', '18-plan-picker', 'W planie dotknij „+ dodaj” przy wybranym dniu i wybierz przepis. Ulubione są na samej górze.'],
+  ['Plan', '19-plan', 'Plan obejmuje tydzień od poniedziałku do niedzieli. Przełącznik u góry wybiera ten albo następny tydzień.'],
+  ['Plan', '20-plan-move', 'Aby przenieść obiad, dotknij „Więcej” na karteczce, wybierz „Przenieś na…” i dzień.'],
+  ['Plan', '21-plan-moved', 'Po każdej zmianie pojawia się komunikat. Przyciskiem „Cofnij” przywrócisz poprzedni stan.'],
+  ['Zakupy', '22-have-at-home', '„Zrób listę zakupów” najpierw pyta, co masz w domu. Dotknij „Mam” przy tych produktach.'],
+  ['Zakupy', '23-list', 'Lista jest podzielona na działy sklepu, a ilości z kilku przepisów są zsumowane. W sklepie odhaczaj produkty.'],
+  ['Zakupy', '23a-list-suggest', 'Na dole listy dopiszesz produkt spoza przepisów – aplikacja podpowiada nazwy.'],
+  ['Gotowanie', '26-cook-3', '„Gotuję krok po kroku” pokazuje jeden krok na ekranie, potrzebne ilości i duże przyciski. Ekran nie gaśnie.'],
+  ['Gotowanie', '27-cook-timer', 'Przy kroku z czasem włączysz minutnik. Gdy czas minie, telefon zawibruje i pokaże powiadomienie.'],
+  ['Gotowanie', '28-cook-close', 'Gotowanie możesz przerwać w każdej chwili – aplikacja zapamięta krok i minutnik.'],
+  ['Gotowanie', '29-recipe-resume', 'Do gotowania wrócisz z karty przepisu przyciskiem „Kontynuuj od kroku”.'],
+  ['Pomoc', '31-profile', 'W Profilu ustawisz posiłki w planie, wielkość liter i motyw jasny lub ciemny.'],
+  ['Pomoc', '34-help', 'Ekran „Pomoc” odpowiada na najczęstsze pytania i pozwala obejrzeć samouczek ponownie. Smacznego!'],
+];
+
+const $ = (id) => document.getElementById(id);
+let i = 0, playing = false, timer = null, startedAt = 0, duration = 0, raf = null;
+const chapters = [...new Set(SCENES.map((s) => s[0]))];
+
+chapters.forEach((c) => {
+  const b = document.createElement('button');
+  b.textContent = c;
+  b.onclick = () => go(SCENES.findIndex((s) => s[0] === c), playing);
+  $('chapters').appendChild(b);
+});
+SCENES.forEach((s) => { const im = new Image(); im.src = IMG + s[1] + '.png'; });
+
+function durationFor(text) { return Math.max(4500, text.split(/\s+/).length * 420); }
+
+function render() {
+  const [chapter, img, text] = SCENES[i];
+  const f = $('frame');
+  f.classList.add('fade');
+  setTimeout(() => { f.src = IMG + img + '.png'; f.alt = text; f.classList.remove('fade'); }, 180);
+  $('chapter').textContent = chapter;
+  $('caption').textContent = text;
+  $('count').textContent = `${i + 1} / ${SCENES.length}`;
+  [...$('chapters').children].forEach((b) => b.classList.toggle('on', b.textContent === chapter));
+  $('bar').style.width = '0';
+}
+
+function go(n, autoplay) {
+  stop(false);
+  i = Math.max(0, Math.min(SCENES.length - 1, n));
+  render();
+  if (autoplay) play();
+}
+
+function tick() {
+  const p = Math.min(1, (performance.now() - startedAt) / duration);
+  $('bar').style.width = (p * 100) + '%';
+  if (playing) raf = requestAnimationFrame(tick);
+}
+
+function advance() {
+  if (i < SCENES.length - 1) { i++; render(); schedule(); }
+  else stop(true);
+}
+
+function schedule() {
+  const text = SCENES[i][2];
+  duration = durationFor(text);
+  startedAt = performance.now();
+  cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+  if ($('voice').checked && 'speechSynthesis' in window) {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'pl-PL';
+    const v = speechSynthesis.getVoices().find((x) => x.lang && x.lang.toLowerCase().startsWith('pl'));
+    if (v) u.voice = v;
+    u.onend = () => { if (playing) { clearTimeout(timer); timer = setTimeout(advance, 700); } };
+    speechSynthesis.speak(u);
+    timer = setTimeout(advance, duration + 8000);
+  } else {
+    timer = setTimeout(advance, duration);
+  }
+}
+
+function play() {
+  playing = true;
+  $('play').textContent = '❚❚ Pauza';
+  schedule();
+}
+
+function stop(end) {
+  playing = false;
+  clearTimeout(timer); cancelAnimationFrame(raf);
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  $('play').textContent = end ? '↺ Od początku' : '▶ Odtwórz';
+}
+
+$('play').onclick = () => {
+  if (playing) stop(false);
+  else if ($('play').textContent.includes('Od początku')) go(0, true);
+  else play();
+};
+$('prev').onclick = () => go(i - 1, playing);
+$('next').onclick = () => go(i + 1, playing);
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === ' ') { e.preventDefault(); $('play').click(); }
+  if (e.key === 'ArrowRight') $('next').click();
+  if (e.key === 'ArrowLeft') $('prev').click();
+});
+render();
+</script>
+</body>
+</html>
