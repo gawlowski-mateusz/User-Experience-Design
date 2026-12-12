@@ -1,0 +1,16 @@
+# Baza PostgreSQL dla profilu produkcyjnego API.
+# Uruchomienie: docker compose up -d   (potem: mvn spring-boot:run)
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: recipebox
+      POSTGRES_USER: recipebox
+      POSTGRES_PASSWORD: recipebox
+    ports:
+      - "5432:5432"
+    volumes:
+      - recipebox-data:/var/lib/postgresql/data
+
+volumes:
+  recipebox-data:
