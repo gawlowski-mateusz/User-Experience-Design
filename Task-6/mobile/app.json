@@ -1,0 +1,48 @@
+{
+  "expo": {
+    "name": "RecipeBox",
+    "slug": "recipebox",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "pl.recipebox.app"
+    },
+    "android": {
+      "package": "pl.recipebox.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#F6E3DC",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "VIBRATE",
+        "WAKE_LOCK"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "color": "#A8432C"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "RecipeBox potrzebuje dostępu do zdjęć, aby dodać zdjęcie dania do przepisu.",
+          "cameraPermission": "RecipeBox potrzebuje dostępu do aparatu, aby zrobić zdjęcie dania."
+        }
+      ],
+      "expo-font"
+    ]
+  }
+}
