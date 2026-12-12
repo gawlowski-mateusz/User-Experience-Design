@@ -1,0 +1,334 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{img/}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\renewcommand{\arraystretch}{1.3}
+\captionsetup{font=small,labelfont=bf}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\definecolor{akcent}{RGB}{168,67,44}
+\definecolor{rada}{RGB}{230,238,247}
+\newcommand{\przycisk}[1]{\textbf{\textcolor{akcent}{„#1”}}}
+\newcommand{\rada}[1]{\par\noindent\colorbox{rada}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\textbf{Wskazówka.} #1}}\par}
+
+% trzy lub cztery ekrany obok siebie
+\newcommand{\ekrany}[2]{%
+  \begin{figure}[htbp]\centering #1 \caption{#2}\end{figure}}
+\newcommand{\ekran}[2]{%
+  \begin{minipage}[t]{0.235\textwidth}\centering
+  \includegraphics[width=\linewidth]{#1}\par\vspace{2pt}{\footnotesize #2}\end{minipage}\hfill}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries RecipeBox\par}
+  \vspace{0.3em}
+  {\Large Instrukcja obsługi\par}
+  \vspace{0.3em}
+  {\normalsize wersja aplikacji 1.0\par}
+\end{center}
+
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{Czym jest RecipeBox}
+
+RecipeBox to aplikacja na telefon, która zastępuje zeszyt z przepisami, kartkę z planem obiadów i listę zakupów. W jednym miejscu możesz:
+\begin{itemize}[nosep]
+  \item zapisać swoje przepisy, tak jak w zeszycie;
+  \item znaleźć danie po nazwie albo po składnikach, które masz w lodówce;
+  \item zapisać u siebie przepis udostępniony przez inną osobę;
+  \item ułożyć plan obiadów na cały tydzień;
+  \item zrobić listę zakupów z planu – aplikacja sama zsumuje składniki;
+  \item gotować krok po kroku z telefonem w kuchni.
+\end{itemize}
+
+\textbf{Jak czytać tę instrukcję.} Nazwy przycisków są wyróżnione kolorem, np.~\przycisk{Dopisz przepis}. „Dotknij” oznacza krótkie dotknięcie palcem.
+
+\rada{Niemal każdą zmianę można cofnąć. Po zmianie na dole ekranu pojawia się komunikat – jeśli jest w nim \przycisk{Cofnij}, dotknij go, aby przywrócić poprzedni stan.}
+
+% =====================================================================
+\section{Pierwsze kroki}
+
+\subsection{Zakładanie konta}
+\begin{enumerate}[nosep]
+  \item Otwórz aplikację i dotknij \przycisk{Utwórz konto}.
+  \item Wpisz swój adres e-mail i wymyśl hasło. Hasło musi mieć co najmniej 8 znaków i jedną cyfrę. Spełnione wymagania zmieniają kolor na zielony.
+  \item Aby sprawdzić, co wpisano, dotknij ikony oka w polu hasła.
+  \item Dotknij \przycisk{Utwórz konto}.
+\end{enumerate}
+Jeśli coś jest nie tak, pod polem pojawi się czerwony komunikat, np. „Wpisz adres e-mail, np. jan@poczta.pl”.
+
+\ekrany{%
+  \ekran{01-start}{Ekran startowy}
+  \ekran{02a-register-errors}{Błędny adres}
+  \ekran{02-register}{Poprawne dane}
+  \ekran{03-welcome-1}{Ekran powitalny}%
+}{Zakładanie konta i ekran powitalny}
+
+\subsection{Ekran powitalny}
+Po pierwszym zalogowaniu zobaczysz sześć krótkich plansz z opisem aplikacji. Przechodzisz między nimi przyciskami \przycisk{Dalej} i \przycisk{Wstecz}. Na pierwszej planszy możesz od razu wybrać \przycisk{Większa} wielkość liter. Plansze możesz pominąć przyciskiem \przycisk{Pomiń}, a obejrzeć je ponownie w Profilu.
+
+\subsection{Logowanie}
+Na ekranie startowym dotknij \przycisk{Mam konto – zaloguj się}, wpisz e-mail i hasło, a potem dotknij \przycisk{Zaloguj się}. Aplikacja pamięta logowanie na tym telefonie, więc nie musisz logować się za każdym razem.
+
+\subsection{Nie pamiętam hasła}
+\begin{enumerate}[nosep]
+  \item Na ekranie logowania dotknij \przycisk{Nie pamiętam hasła}.
+  \item Sprawdź adres e-mail i dotknij \przycisk{Wyślij kod}.
+  \item Otwórz pocztę. Przepisz 6-cyfrowy kod z wiadomości do pola \textit{Kod z e-maila}.
+  \item Wpisz nowe hasło i dotknij \przycisk{Ustaw nowe hasło}. Zostaniesz od razu zalogowany.
+\end{enumerate}
+Kod jest ważny 30 minut. Jeśli wiadomość nie dotarła, sprawdź folder „Spam” albo dotknij \przycisk{Nie dostałem kodu – wyślij ponownie}.
+
+\ekrany{%
+  \ekran{05a-login-error}{Błędne hasło}
+  \ekran{35-forgot}{Wysłanie kodu}
+  \ekran{36-reset}{Nowe hasło}
+  \ekran{05-book-empty}{Pusta książka}%
+}{Logowanie i odzyskiwanie hasła}
+
+% =====================================================================
+\section{Jak poruszać się po aplikacji}
+
+Na dole ekranu są cztery zakładki:
+\begin{center}
+\begin{tabularx}{0.92\textwidth}{@{}L{2.6cm}Y@{}}
+\toprule
+Zakładka & Co w niej znajdziesz \\
+\midrule
+\textbf{Przepisy} & Twoja książka kucharska – wszystkie Twoje przepisy. \\
+\textbf{Szukaj} & Wyszukiwanie po nazwie i składnikach, także w przepisach innych osób. \\
+\textbf{Plan} & Plan posiłków na tydzień od poniedziałku do niedzieli. \\
+\textbf{Zakupy} & Lista zakupów podzielona na działy sklepu. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+W prawym górnym rogu każdej zakładki jest przycisk \przycisk{Profil} z ustawieniami i pomocą. Strzałka w lewym górnym rogu wraca do poprzedniego ekranu.
+
+Przy pierwszej wizycie na ekranie zobaczysz niebieską \textbf{wskazówkę}. Gdy ją przeczytasz, dotknij \przycisk{Rozumiem}. Wskazówki możesz włączyć ponownie w Profilu.
+
+% =====================================================================
+\section{Moje przepisy}
+
+\subsection{Przeglądanie książki}
+W zakładce \textbf{Przepisy} widzisz karty przepisów z czasem przygotowania i kaloriami na porcję.
+\begin{itemize}[nosep]
+  \item \textbf{Przekładki} nad listą (Wszystkie, Ulubione, Zupy, Obiady, Desery\dots) pokazują jeden rodzaj dań. Liczba w nawiasie to liczba przepisów.
+  \item \textbf{Kolejność}: \przycisk{najnowsze} albo \przycisk{A–Z}.
+  \item \textbf{Serce} przy przepisie dodaje go do ulubionych. Ulubione przepisy łatwiej wybrać w planie.
+\end{itemize}
+
+\subsection{Karta przepisu}
+Dotknij karty, aby otworzyć przepis. Na górze są czas, kalorie na porcję, liczba porcji i wartości odżywcze: białko, tłuszcze i węglowodany na porcję. Niżej znajdziesz składniki i kroki. Na dole ekranu są trzy przyciski:
+\begin{itemize}[nosep]
+  \item \przycisk{Gotuję krok po kroku} – tryb gotowania (rozdz.~\ref{sec:gotowanie});
+  \item \przycisk{Do planu} – dodaje przepis do planu tygodnia;
+  \item \przycisk{Na listę} – dodaje wszystkie składniki do listy zakupów. Koszyk przy jednym składniku dodaje tylko ten produkt.
+\end{itemize}
+
+\ekrany{%
+  \ekran{06-book-tip}{Wskazówka}
+  \ekran{07-book}{Moja książka}
+  \ekran{08-recipe-top}{Karta przepisu}
+  \ekran{09-recipe-ingredients}{Składniki i kroki}%
+}{Książka przepisów i karta przepisu}
+
+\subsection{Dopisywanie przepisu z zeszytu}
+\begin{enumerate}[nosep]
+  \item W zakładce \textbf{Przepisy} dotknij \przycisk{Dopisz przepis}.
+  \item Wpisz nazwę i wybierz rodzaj dania. Pola z gwiazdką (*) są obowiązkowe, pozostałe możesz pominąć.
+  \item \textbf{Składniki} wpisuj tak jak w zeszycie, po jednym w linijce, np. „3 łyżki mąki”, „szczypta soli”. Klawisz Enter przechodzi do kolejnego składnika. Pod linijką widać, co aplikacja rozpoznała: ilość i produkt.
+  \item \textbf{Kroki} wpisz w dużym polu, każdy krok w nowej linijce.
+  \item Opcjonalnie dodaj kalorie i wartości odżywcze na porcję oraz zdjęcie (\przycisk{Dodaj zdjęcie} albo \przycisk{Zrób zdjęcie}).
+  \item Wybierz, kto widzi przepis: \textbf{Tylko ja} albo \textbf{Wszyscy użytkownicy RecipeBox}.
+  \item Dotknij \przycisk{Zapisz przepis}.
+\end{enumerate}
+
+\ekrany{%
+  \ekran{15-form-top}{Nazwa i rodzaj}
+  \ekran{16-form-ingredients}{Składniki i kroki}
+  \ekran{16b-form-bottom}{Kto widzi przepis}
+  \ekran{17-recipe-new}{Zapisany przepis}%
+}{Dopisywanie przepisu}
+
+\rada{Jeśli wyjdziesz z formularza przed zapisaniem, aplikacja zapyta, czy odrzucić zmiany. Dzięki temu nie stracisz przypadkiem wpisanego przepisu.}
+
+\subsection{Poprawianie i usuwanie przepisu}
+Otwórz przepis i dotknij \przycisk{Więcej} w prawym górnym rogu. Wybierz \przycisk{Edytuj przepis} albo \przycisk{Usuń przepis}. Usunięcie możesz cofnąć przyciskiem \przycisk{Cofnij}.
+
+\subsection{Kto widzi moje przepisy}
+Nowy przepis widzisz tylko Ty. Jeśli wybierzesz \textbf{Wszyscy użytkownicy RecipeBox}, przepis pojawi się w wyszukiwarce innych osób w sekcji „Od innych”. Aby go ukryć, edytuj przepis i wybierz \textbf{Tylko ja}.
+
+% =====================================================================
+\section{Szukanie przepisów}
+
+\subsection{Po nazwie albo po składnikach}
+W zakładce \textbf{Szukaj} wpisz nazwę dania (np. „curry”) albo składniki, które masz w domu (np. „makaron pieczarki”). Rozpoznane składniki zamieniają się w \textbf{żetony}. Żeton usuniesz, dotykając go. Wyniki odświeżają się podczas pisania.
+
+\subsection{Filtry}
+Pod polem wyszukiwania są szybkie filtry: \przycisk{do 30 min}, \przycisk{do 600 kcal/porcja}, \przycisk{białko 30 g+} i \przycisk{Rodzaj dania}.
+\begin{itemize}[nosep]
+  \item Dotknij filtra, aby go włączyć.
+  \item Dotknij \textbf{włączonego} filtra, aby zmienić próg (np. 500 zamiast 600 kcal) albo go wyłączyć.
+  \item Krzyżyk na filtrze od razu go wyłącza.
+\end{itemize}
+Przełącznik \przycisk{Wszystkie} / \przycisk{Moje} / \przycisk{Od innych} wybiera, gdzie szukać. Karty wyników mają oznaczenie „Moje” albo „Od innych” z nazwą autora.
+
+\ekrany{%
+  \ekran{10-search}{Składniki i filtry}
+  \ekran{11-search-threshold}{Zmiana progu}
+  \ekran{14-search-empty}{Brak wyników}
+  \ekran{12-recipe-others}{Przepis od innych}%
+}{Szukanie przepisów}
+
+\subsection{Zapisanie przepisu od innej osoby}
+Otwórz przepis z oznaczeniem „Od innych” i dotknij \przycisk{Przepisz do mojej książki}. Kopia jest Twoja – możesz ją zmieniać, a zmiany nie wpływają na oryginał. Gdy dodasz przepis od innej osoby do planu albo na listę, aplikacja też zapisze go w Twojej książce, aby nie zniknął z planu.
+
+% =====================================================================
+\section{Plan tygodnia}
+
+\subsection{Wybór tygodnia i posiłków}
+W zakładce \textbf{Plan} przełącznik \przycisk{Ten tydzień} / \przycisk{Następny tydzień} wybiera tydzień od poniedziałku do niedzieli. Strzałki obok dat przechodzą do kolejnych tygodni. W sobotę i niedzielę plan otwiera się od razu na następnym tygodniu.
+
+Przy pierwszym otwarciu planu aplikacja zapyta, które posiłki chcesz planować (np. tylko obiady albo śniadanie, obiad i kolację). Zmienisz to później w Profilu.
+
+\subsection{Dodawanie posiłku}
+\begin{enumerate}[nosep]
+  \item Przy wybranym dniu i posiłku dotknij \przycisk{+ dodaj}.
+  \item Wybierz przepis. Na górze są ulubione, niżej wszystkie Twoje przepisy. Możesz też wpisać początek nazwy.
+  \item Posiłek pojawi się jako żółta karteczka. Dotknięcie karteczki otwiera przepis.
+\end{enumerate}
+Przepis możesz też dodać z jego karty przyciskiem \przycisk{Do planu}: wybierz tydzień, dzień i posiłek, a potem dotknij \przycisk{Dodaj}.
+
+\subsection{Zmiana, przeniesienie i usunięcie}
+Dotknij \przycisk{Więcej} (trzy kropki) na karteczce:
+\begin{itemize}[nosep]
+  \item \przycisk{Zmień przepis} – wybierasz inne danie na ten dzień;
+  \item \przycisk{Przenieś na…} – wybierasz inny dzień i dotykasz \przycisk{Przenieś}. Jeśli dzień jest zajęty, karteczki zamienią się miejscami;
+  \item \przycisk{Usuń} – usuwa posiłek z planu (można cofnąć).
+\end{itemize}
+
+\ekrany{%
+  \ekran{18-plan-picker}{Wybór przepisu}
+  \ekran{19-plan}{Plan tygodnia}
+  \ekran{20-plan-move}{Przenieś na…}
+  \ekran{21-plan-moved}{Komunikat z „Cofnij”}%
+}{Plan tygodnia}
+
+% =====================================================================
+\section{Lista zakupów}
+
+\subsection{Lista z planu tygodnia}
+\begin{enumerate}[nosep]
+  \item W zakładce \textbf{Plan} dotknij \przycisk{Zrób listę zakupów}.
+  \item Na ekranie \textit{Co masz w domu?} dotknij \przycisk{Mam} przy produktach, które już masz. Zostaną przekreślone i nie trafią na listę.
+  \item Dotknij \przycisk{Zrób listę}. Ilości z kilku przepisów są zsumowane, np. „Marchew 7 szt.”.
+\end{enumerate}
+Jeśli na liście są już produkty, aplikacja zapyta, czy dopisać nowe, czy zastąpić całą listę.
+
+\subsection{W sklepie}
+\begin{itemize}[nosep]
+  \item Produkty są pogrupowane według działów sklepu: warzywa i owoce, mięso i ryby, nabiał i jajka\dots
+  \item Dotknij produktu, aby go odhaczyć. Licznik „W koszyku” pokazuje, ile już kupiono.
+  \item Przełącznik \przycisk{Ukryj kupione} przenosi odhaczone produkty do zwiniętej sekcji „W koszyku” na dole listy.
+  \item Na dole ekranu wpisz nazwę produktu w polu \textit{Dopisz produkt}, np. papier do pieczenia, i wybierz podpowiedź.
+  \item Kosz przy produkcie usuwa go z listy.
+\end{itemize}
+
+\subsection{Po zakupach}
+Dotknij \przycisk{Więcej} w nagłówku listy i wybierz \przycisk{Wyczyść listę}, a potem potwierdź. Jeśli to pomyłka, dotknij \przycisk{Cofnij}.
+
+\ekrany{%
+  \ekran{22-have-at-home}{Co masz w domu?}
+  \ekran{23-list}{Lista według działów}
+  \ekran{24-list-hidden}{Dopisany produkt}
+  \ekran{25-list-clear}{Czyszczenie listy}%
+}{Lista zakupów}
+
+% =====================================================================
+\section{Gotowanie krok po kroku}
+\label{sec:gotowanie}
+
+Na karcie przepisu dotknij \przycisk{Gotuję krok po kroku}. Telefon działa jak podstawka na książkę kucharską:
+\begin{itemize}[nosep]
+  \item na ekranie jest jeden krok dużymi literami, a nad nim numer kroku i pasek postępu;
+  \item ramka \textit{Potrzebujesz} pokazuje składniki i ilości potrzebne w tym kroku;
+  \item \przycisk{Dalej} i \przycisk{Wstecz} zmieniają krok; możesz też przesunąć palcem w lewo;
+  \item ekran nie gaśnie, nawet gdy długo go nie dotykasz.
+\end{itemize}
+
+\textbf{Minutnik.} W kroku z czasem (np. „odstaw na 40 minut”) dotknij \przycisk{Włącz minutnik}. Pozostały czas widać w prawym górnym rogu. Gdy czas minie, telefon zawibruje i pokaże powiadomienie, także gdy aplikacja jest schowana.
+
+\textbf{Przerwa.} Dotknij \przycisk{Zamknij} i potwierdź \przycisk{Przerwij}. Aplikacja zapamięta krok i minutnik. Na karcie przepisu zobaczysz przycisk \przycisk{Kontynuuj od kroku…}.
+
+Po ostatnim kroku dotknij \przycisk{Zakończ}. Na ekranie „Smacznego!” możesz dodać przepis do ulubionych.
+
+\ekrany{%
+  \ekran{26-cook-3}{Krok z ilościami}
+  \ekran{27-cook-timer}{Minutnik}
+  \ekran{28-cook-close}{Przerwanie}
+  \ekran{29-recipe-resume}{Powrót do gotowania}%
+}{Tryb gotowania}
+
+% =====================================================================
+\section{Profil i ustawienia}
+
+Przycisk \przycisk{Profil} otwiera ustawienia:
+\begin{itemize}[nosep]
+  \item \textbf{Posiłki w planie} – które posiłki widać w planie tygodnia;
+  \item \textbf{Wielkość liter} – \przycisk{Standardowa} albo \przycisk{Większa}; aplikacja uwzględnia też powiększenie czcionki ustawione w telefonie;
+  \item \textbf{Motyw} – jak w telefonie, jasny albo ciemny;
+  \item \textbf{Pomoc} – odpowiedzi na najczęstsze pytania, ponowne obejrzenie ekranu powitalnego i włączenie wskazówek;
+  \item \przycisk{Wyloguj się}.
+\end{itemize}
+
+\ekrany{%
+  \ekran{31-profile}{Profil}
+  \ekran{33b-large-plan}{Większe litery}
+  \ekran{32-dark-book}{Motyw ciemny}
+  \ekran{34-help}{Pomoc}%
+}{Profil, ustawienia i pomoc}
+
+% =====================================================================
+\section{Najczęstsze problemy}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{5.2cm}Y@{}}
+\toprule
+Problem & Co zrobić \\
+\midrule
+„Brak połączenia z serwerem” & Sprawdź, czy telefon ma internet (Wi-Fi lub dane komórkowe), i spróbuj ponownie. \\
+Nie pamiętam hasła & Ekran logowania → \przycisk{Nie pamiętam hasła} → kod z e-maila. \\
+Wyszukiwanie nic nie znajduje & Wyłącz filtry (krzyżyk na filtrze), wybierz \przycisk{Wszystkie} albo wpisz mniej składników. \\
+Usunąłem coś przez pomyłkę & Od razu dotknij \przycisk{Cofnij} w komunikacie na dole ekranu. \\
+Nie widzę śniadań w planie & Profil → \textit{Posiłki w planie} → zaznacz \textit{Śniadanie}. \\
+Litery są za małe & Profil → \textit{Wielkość liter} → \przycisk{Większa}. \\
+Ekran gaśnie podczas gotowania & Gotuj w trybie \przycisk{Gotuję krok po kroku} – w tym trybie ekran nie gaśnie. \\
+Minutnik nie dzwoni & Zezwól aplikacji na powiadomienia w ustawieniach telefonu. \\
+Nie mogę dodać zdjęcia & Zezwól aplikacji na dostęp do zdjęć lub aparatu w ustawieniach telefonu. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Więcej odpowiedzi znajdziesz w aplikacji: \textbf{Profil → Pomoc}. Możesz tam wpisać słowo, np. „hasło” albo „lista”.
+
+\end{document}
