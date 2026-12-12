@@ -1,0 +1,737 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xltabular}
+\usepackage{enumitem}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{docs/img/}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\renewcommand{\arraystretch}{1.22}
+\captionsetup{font=small,labelfont=bf}
+\captionsetup[table]{position=top}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+\newcommand{\ra}{\ensuremath{\rightarrow}}
+\newcommand{\tak}{\ensuremath{\checkmark}}
+\newcommand{\ekrany}[2]{\begin{figure}[htbp]\centering #1 \caption{#2}\end{figure}}
+\newcommand{\ekran}[2]{%
+  \begin{minipage}[t]{0.235\textwidth}\centering
+  \includegraphics[width=\linewidth]{#1}\par\vspace{2pt}{\footnotesize #2}\end{minipage}\hfill}
+
+\begin{document}
+
+% ---------------------------------------------------------------------
+\begin{center}
+  {\LARGE\bfseries RecipeBox -- implementacja aplikacji i plan oceny użyteczności\par}
+  \vspace{0.4em}
+  {\normalsize Projektowanie doświadczeń użytkownika -- zadanie 6\par}
+  {\normalsize Mateusz Gawłowski, Filip Zmyślony\par}
+\end{center}
+
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section*{Wprowadzenie}
+\addcontentsline{toc}{section}{Wprowadzenie}
+
+Dokument zawiera rozwiązanie zadania 6 dla projektu RecipeBox -- mobilnej aplikacji do przechowywania przepisów, planowania posiłków i przygotowywania list zakupów. Zadanie 6 zamyka cykl projektowy:
+\begin{itemize}[leftmargin=*,nosep]
+  \item zadanie 2 -- wywiady z uczestnikami U1--U4 i specyfikacja (React Native z Expo, Spring Boot, PostgreSQL);
+  \item zadanie 3 -- persony (rodzic, młody dorosły, senior), funkcjonalności F1--F7 i przypadki użycia PU1--PU7;
+  \item zadanie 4 -- słownictwo, metafory M1--M18, widoki W1--W9 i papierowe prototypy użytkowników;
+  \item zadanie 5 -- klikalna makieta, ocena metodami przeglądu kognitywnego, GOMS i KLM/TLM, problemy P01--P17 i poprawki R01--R17.
+\end{itemize}
+
+Dokument odpowiada kolejno na punkty zadania:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item implementacja aplikacji z pełną funkcjonalnością (rozdz.~\ref{sec:impl});
+  \item instrukcja obsługi dla użytkownika (rozdz.~\ref{sec:instrukcja} i osobny plik \texttt{docs/instrukcja-obslugi.pdf});
+  \item alternatywne formy wsparcia: ekran powitalny, wskazówki, pomoc w aplikacji i wideotutorial (rozdz.~\ref{sec:wsparcie});
+  \item scenariusze zadań testowych dla użytkowników (rozdz.~\ref{sec:scenariusze});
+  \item miary i kryteria oceny użyteczności (rozdz.~\ref{sec:miary}).
+\end{enumerate}
+
+\begin{center}
+\captionof{table}{Zawartość folderu \texttt{Task-6}}\label{tab:pliki}
+{\small
+\begin{tabularx}{\textwidth}{@{}L{5.4cm}Y@{}}
+\toprule
+Ścieżka & Zawartość \\
+\midrule
+\texttt{mobile/} & aplikacja mobilna: React Native z Expo, TypeScript (49 plików, ok. 5200 wierszy) \\
+\texttt{backend/} & REST API: Spring Boot, Java (45 plików, ok. 3000 wierszy) i testy (21 testów) \\
+\texttt{docs/instrukcja-obslugi.pdf} & instrukcja obsługi dla użytkownika (12 stron) \\
+\texttt{docs/img/} & 48 zrzutów ekranu wykonanych z działającej aplikacji \\
+\texttt{wideotutorial/index.html} & wideotutorial: 23 sceny w 7 rozdziałach, napisy i opcjonalny lektor \\
+\texttt{README.md} & instrukcja uruchomienia API i aplikacji \\
+\texttt{main.tex}, \texttt{main.pdf} & niniejszy dokument \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+% =====================================================================
+\section{Implementacja aplikacji}
+\label{sec:impl}
+
+\subsection{Architektura i technologia}
+
+Aplikację zrealizowano w technologii ze specyfikacji z zadania 2. Wersje bibliotek są aktualne na grudzień 2026~r. i zostały dobrane poleceniem \texttt{npx expo install}, które zapewnia zgodność z wersją Expo SDK.
+
+{\small
+\begin{xltabular}{\textwidth}{@{}L{3.0cm}L{4.6cm}Y@{}}
+\caption{Technologia implementacji}\label{tab:tech}\\
+\toprule
+Warstwa & Technologia (wersja) & Rola w RecipeBox \\
+\midrule
+\endfirsthead
+\toprule
+Warstwa & Technologia (wersja) & Rola w RecipeBox \\
+\midrule
+\endhead
+Aplikacja mobilna & React Native 0.88, Expo SDK 58, React 19.3, TypeScript 6.0 & jedna baza kodu dla Androida i iOS; ta sama aplikacja działa też w przeglądarce (do pokazów i zrzutów ekranu) \\
+Nawigacja & React Navigation 7 (native stack, bottom tabs) & ekrany konta przed zalogowaniem; dolny pasek czterech zakładek; zapamiętanie ostatniej zakładki \\
+Interfejs & React Native Paper 5.15 (Material Design 3), ikony Material Design & motyw jasny i ciemny w palecie z zadania 4, większe litery, etykiety dla czytników ekranu \\
+Dane z API & TanStack Query 5 & pobieranie i buforowanie danych, odświeżanie po zapisie, natychmiastowe zmiany w interfejsie (np. odhaczanie produktu) \\
+Stan lokalny & Zustand 5 (z AsyncStorage) & aktywne filtry wyszukiwania, „Ukryj kupione”, zamknięte wskazówki, obejrzany samouczek, postęp gotowania \\
+Formularze & React Hook Form 7, Zod 4 & rejestracja, logowanie, formularz przepisu z komunikatami przy polach \\
+Funkcje urządzenia & expo-secure-store, expo-keep-awake, expo-notifications, expo-image-picker & bezpieczny token logowania; ekran nie gaśnie w trybie gotowania; powiadomienie minutnika; zdjęcie dania z galerii lub aparatu \\
+Backend & Spring Boot 3.5.16, Java 25 & REST API (32 punkty końcowe) z dokumentacją Swagger (springdoc-openapi 2.8) \\
+Bezpieczeństwo & Spring Security, JWT (HS256), BCrypt & rejestracja, logowanie, dostęp tylko do własnych danych, jednorazowy kod resetu hasła \\
+Dane & Spring Data JPA, PostgreSQL 17 (produkcja), H2 (profil \texttt{dev} i testy) & konta, przepisy ze składnikami i krokami, zdjęcia, plan, listy zakupów, kody resetu hasła \\
+Testy & JUnit 5, MockMvc, Puppeteer + Firefox & testy API; przejście przez wszystkie ekrany wersji web ze zrzutami \\
+\bottomrule
+\end{xltabular}
+}
+
+\textbf{Struktura kodu aplikacji mobilnej} (\texttt{mobile/src}):
+\begin{itemize}[leftmargin=*,nosep]
+  \item \texttt{api/} -- typy danych, klient HTTP z komunikatami błędów po polsku, funkcje API i zapytania TanStack Query;
+  \item \texttt{store/} -- sesja (token w expo-secure-store), ustawienia urządzenia, komunikaty z „Cofnij”, stan wyszukiwania;
+  \item \texttt{screens/} -- 17 ekranów (W1--W9 oraz rejestracja, logowanie, reset hasła, „Co masz w domu?”, ekran końcowy gotowania, ekran powitalny i Pomoc);
+  \item \texttt{components/} -- karta przepisu, miniatura, przełącznik tygodnia, okno „Do planu”, arkusz wyboru przepisu, wskazówka, przyciski nagłówka z podpisami;
+  \item \texttt{help/content.ts} -- treści samouczka, wskazówek i pomocy;
+  \item \texttt{utils/} -- daty i tygodnie, rozpoznawanie linijki składnika, odmiana liczebników, działy sklepu, powiadomienia minutnika.
+\end{itemize}
+
+\textbf{Struktura backendu} (\texttt{backend/src/main/java/pl/recipebox}): pakiety \texttt{auth} (konto, JWT, reset hasła, e-mail), \texttt{user} (profil), \texttt{recipe} (przepisy, kopie, zdjęcia, wyszukiwanie), \texttt{plan}, \texttt{shopping} (lista, sumowanie ilości), \texttt{product} (słownik produktów z działami sklepu), \texttt{demo} (dane przykładowe) i \texttt{common} (obsługa błędów, dopasowanie odmiany wyrazów).
+
+\subsection{Interfejs programistyczny (REST API)}
+
+{\small
+\begin{xltabular}{\textwidth}{@{}L{5.6cm}Y@{}}
+\caption{Najważniejsze punkty końcowe API}\label{tab:api}\\
+\toprule
+Metoda i ścieżka & Działanie \\
+\midrule
+\endfirsthead
+\toprule
+Metoda i ścieżka & Działanie \\
+\midrule
+\endhead
+\texttt{POST /api/auth/register}, \texttt{/login} & utworzenie konta, logowanie; odpowiedź z tokenem JWT \\
+\texttt{POST /api/auth/forgot-password} & wysłanie 6-cyfrowego kodu e-mailem (ważny 30 min, najwyżej 5 prób) \\
+\texttt{POST /api/auth/reset-password} & ustawienie nowego hasła kodem i zalogowanie \\
+\texttt{GET/PUT /api/profile} & pory posiłków w planie, wielkość liter, motyw \\
+\texttt{GET /api/recipes} & „Moje przepisy” \\
+\texttt{GET /api/recipes/search} & fraza, żetony składników, czas, kalorie, białko, rodzaj dania, zakres \\
+\texttt{GET/POST/PUT/DELETE /api/recipes/\{id\}} & odczyt, dodanie, edycja i usunięcie (miękkie) przepisu \\
+\texttt{POST /api/recipes/\{id\}/restore} & „Cofnij” po usunięciu \\
+\texttt{PATCH /api/recipes/\{id\}/favorite} & ulubione \\
+\texttt{POST /api/recipes/\{id\}/copy} & „Przepisz do mojej książki” \\
+\texttt{PUT/GET/DELETE /api/recipes/\{id\}/photo} & zdjęcie dania \\
+\texttt{GET/POST /api/plan}, \texttt{PUT/DELETE /api/plan/\{id\}} & plan tygodnia; przeniesienie na zajęty dzień zamienia karteczki miejscami \\
+\texttt{GET /api/shopping/preview} & krok „Co masz w domu?” – zsumowane produkty z planu \\
+\texttt{POST /api/shopping/from-plan}, \texttt{/from-recipe} & lista z planu (zastąp / dopisz) albo ze składników przepisu \\
+\texttt{POST/PATCH/DELETE /api/shopping/items/...} & dopisanie, odhaczenie, usunięcie produktu \\
+\texttt{DELETE/PUT /api/shopping} & wyczyszczenie listy; przywrócenie stanu („Cofnij”) \\
+\texttt{GET /api/products} & słownik produktów z działami sklepu (podpowiedzi, żetony) \\
+\bottomrule
+\end{xltabular}
+}
+
+Błędy API mają format RFC~9457 (\textit{Problem Details}). Pole \texttt{detail} zawiera zdanie dla użytkownika, a pole \texttt{fields} -- komunikaty przy polach formularza, np. „Wpisz adres e-mail, np. jan@poczta.pl.”. Aplikacja pokazuje je bez zmian, dzięki czemu teksty błędów są zgodne ze słownictwem z zadania 4.
+
+\subsection{Realizacja funkcjonalności i widoków}
+
+{\small
+\begin{xltabular}{\textwidth}{@{}L{2.4cm}YL{2.6cm}@{}}
+\caption{Funkcjonalności F1--F7 w aplikacji}\label{tab:funkcje}\\
+\toprule
+Funkcjonalność & Realizacja & Widoki \\
+\midrule
+\endfirsthead
+\toprule
+Funkcjonalność & Realizacja & Widoki \\
+\midrule
+\endhead
+F1 Konto & Rejestracja w dwóch polach z wymaganiami hasła odhaczanymi na bieżąco, logowanie, sesja zapamiętana w expo-secure-store, odzyskanie hasła kodem z e-maila, wylogowanie. Profil: pory posiłków, wielkość liter, motyw. & W1, rejestracja, logowanie, reset hasła, W9 \\
+F2 Książka przepisów & Lista z przekładkami rodzajów dań i ulubionymi, sortowanie „najnowsze / A–Z”, karta przepisu, dopisywanie i edycja z rozpoznawaniem linijki składnika, zdjęcie, usuwanie z „Cofnij”. & W2, W3, W4 \\
+F3 Przepisy od innych & Przepisy publiczne innych użytkowników z nazwą autora, „Przepisz do mojej książki” (kopia z informacją o pochodzeniu), ukrycie własnego przepisu zmianą widoczności. & W5, W3 \\
+F4 Wyszukiwanie & Fraza i żetony składników z uwzględnieniem polskiej odmiany („pieczarki” znajduje „z pieczarkami”), filtry czasu, kalorii na porcję, białka i rodzaju dania ze zmiennym progiem, zakres „Wszystkie / Moje / Od innych”. & W5 \\
+F5 Plan & Tydzień pn--nd, pory posiłków z profilu, dodawanie z planu i z karty przepisu, zmiana, przeniesienie (z zamianą miejsc), usunięcie z „Cofnij”. & W6 \\
+F6 Lista zakupów & Krok „Co masz w domu?”, sumowanie ilości z przeliczaniem jednostek (500 g + 1 kg = 1,5 kg) i polską odmianą („5 łyżek”), działy sklepu, odhaczanie, „Ukryj kupione”, dopisywanie z podpowiedziami, dodawanie z przepisu, czyszczenie z „Cofnij”. & W7a, W7 \\
+F7 Tryb gotowania & Jeden krok na ekranie, pasek postępu, ramka „Potrzebujesz”, minutnik z wibracją i powiadomieniem, przesunięcie palcem, blokada wygaszania ekranu, zapamiętanie postępu, ekran „Smacznego!”. & W8 \\
+\bottomrule
+\end{xltabular}
+}
+
+\ekrany{%
+  \ekran{01-start}{W1 Start}
+  \ekran{07-book}{W2 Moje przepisy}
+  \ekran{08-recipe-top}{W3 Karta przepisu}
+  \ekran{16-form-ingredients}{W4 Dopisz przepis}%
+}{Zaimplementowana aplikacja: konto i książka przepisów}
+
+\ekrany{%
+  \ekran{10-search}{W5 Szukaj}
+  \ekran{19-plan}{W6 Plan tygodnia}
+  \ekran{22-have-at-home}{W7a Co masz w domu?}
+  \ekran{23-list}{W7 Lista zakupów}%
+}{Zaimplementowana aplikacja: wyszukiwanie, plan i zakupy}
+
+\ekrany{%
+  \ekran{26-cook-3}{W8 Gotuję}
+  \ekran{27-cook-timer}{W8 Minutnik}
+  \ekran{31-profile}{W9 Profil}
+  \ekran{32b-dark-recipe}{Motyw ciemny}%
+}{Zaimplementowana aplikacja: gotowanie, profil i motyw ciemny}
+
+\subsection{Realizacja poprawek z zadania 5}
+
+W makiecie z zadania 5 wprowadzono osiem z siedemnastu poprawek. W aplikacji zrealizowano wszystkie, także te, które wymagały zmian w API (R03, R10) albo nowych okien (R06, R17).
+
+{\small
+\begin{xltabular}{\textwidth}{@{}L{0.8cm}L{1.0cm}Y@{}}
+\caption{Poprawki R01--R17 w aplikacji}\label{tab:poprawki}\\
+\toprule
+ID & Prob. & Realizacja w aplikacji \\
+\midrule
+\endfirsthead
+\toprule
+ID & Prob. & Realizacja w aplikacji \\
+\midrule
+\endhead
+R01 & P01 & Zakładka „Przepisy” otwiera ekran „Moje przepisy”. \\
+R02 & P02 & Podpisany przycisk „Profil” w nagłówku wszystkich czterech zakładek. \\
+R03 & P03 & „Nie pamiętam hasła”: 6-cyfrowy kod wysyłany e-mailem, ważny 30 minut, najwyżej 5 prób, jednorazowy. Zamiast linku zastosowano kod, bo nie wymaga otwierania linku na tym samym telefonie. Bez skonfigurowanego serwera poczty kod trafia do logu API. \\
+R04 & P04 & Podpowiedź pola wyszukiwania „Nazwa dania lub składniki”. \\
+R05 & P05 & Słowo rozpoznane jako składnik zamienia się w żeton po spacji. Dodatkowo API szuka każdego słowa frazy osobno w nazwie i składnikach, więc „makaron pieczarki” bez żetonów też daje wyniki. Pusty wynik proponuje „Szukaj osobno: …”, wyłączenie filtrów lub zmianę zakresu. \\
+R06 & P06 & Dotknięcie włączonego filtra otwiera wybór progu i przycisk „Wyłącz filtr”; krzyżyk na filtrze wyłącza go od razu. \\
+R07 & P07 & Kalorie zawsze z odniesieniem: „520 kcal/porcja” na kartach, w przepisie i w filtrze. \\
+R08 & P08 & Białko, tłuszcze i węglowodany widoczne od razu w przepisie; białko także na kartach wyników wyszukiwania. \\
+R09 & P09 & Podpisy pod ikonami w nagłówkach: „Profil”, „Ulubione”, „Więcej”, „Zamknij”. Menu karteczki planu (\(\vdots\)) ma etykietę dla czytnika ekranu. \\
+R10 & P10 & Dodanie przepisu od innych do planu lub na listę zapisuje kopię w książce; komunikat „Przepis zapisano też w Twojej książce”. \\
+R11 & P11 & Wybór „Tylko ja” / „Wszyscy użytkownicy RecipeBox” z jednym zdaniem wyjaśnienia. \\
+R12 & P12 & Gwiazdka przy polach obowiązkowych, legenda „* – pole obowiązkowe”, dopisek „(opcjonalnie)” przy pozostałych. \\
+R13 & P13 & Tydzień kalendarzowy pn--nd z przełącznikiem „Ten tydzień / Następny tydzień”; w sobotę i niedzielę domyślnie następny; lista z planu dla wybranego tygodnia. \\
+R14 & P14 & Przy pierwszym otwarciu planu pytanie „Które posiłki chcesz planować?”; zmiana także w profilu. \\
+R15 & P15 & Przycisk „Mam” przy każdym produkcie; produkt z domu jest przekreślony. \\
+R16 & P16 & Przełącznik „Ukryj kupione”; odhaczone produkty trafiają do zwiniętej sekcji „W koszyku”. \\
+R17 & P17 & Zamknięcie trybu gotowania pyta „Przerwać gotowanie?”; krok i minutnik są zapamiętane, karta przepisu proponuje „Kontynuuj od kroku N”; powiadomienie minutnika z expo-notifications. \\
+\bottomrule
+\end{xltabular}
+}
+
+\subsection{Decyzje podjęte podczas implementacji}
+
+Implementacja ujawniła sytuacje, których makieta nie obejmowała. Rozstrzygnięto je zgodnie z heurystykami Nielsena i zasadami z zadania 4:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Przeniesienie na zajęty dzień} zamienia karteczki miejscami zamiast nadpisywać obiad (H5 -- zapobieganie błędom). Okno „Przenieś na…” pokazuje, co jest w zajętym dniu.
+  \item \textbf{„Zrób listę”, gdy lista nie jest pusta} -- pytanie „Dopisz / Zastąp listę”, aby nie usunąć produktów dopisanych wcześniej (H3, H5).
+  \item \textbf{Wyjście z niezapisanego formularza przepisu} -- pytanie „Odrzucić zmiany?” (H3). Ma to znaczenie dla persony seniora przepisującej długie przepisy.
+  \item \textbf{Sumowanie ilości} z przeliczeniem jednostek tej samej wielkości i odmianą („3 łyżki”, „5 łyżek”), bo prototyp U2 pokazywał ilości przy produktach.
+  \item \textbf{Ramka „Potrzebujesz” i minutnik} dla przepisów dopisanych przez użytkownika: składniki i czas są rozpoznawane w treści kroku („Piecz 45 minut”), bez dodatkowych pól w formularzu.
+  \item \textbf{Problem wykryty w przejściu przez aplikację (P18).} Komunikat z „Cofnij” zakrywał przez 6 sekund główną akcję ekranu, np. „Zrób listę zakupów”. Położenie komunikatu jest teraz ustalane osobno dla każdego ekranu, nad jego dolnym paskiem przycisków.
+  \item \textbf{Długie nazwy przepisów} w nagłówku są skracane, aby nie zasłaniały przycisków „Ulubione” i „Więcej”.
+\end{itemize}
+
+\subsection{Weryfikacja implementacji}
+
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Testy API} -- 21 testów (16 integracyjnych na bazie H2 z danymi przykładowymi i 5 jednostkowych) obejmuje przypadki użycia PU1--PU7: walidację rejestracji po polsku, reset hasła z błędnym i jednorazowym kodem, CRUD przepisów z cofnięciem usunięcia, wyszukiwanie frazy ze spacjami i odmianą, kopię przepisu, plan z zamianą miejsc i automatyczną kopią (R10), listę z sumowaniem („ziemniaki 4 szt. + 1 kg”, „marchew 7 szt.”), wykluczenie produktów z domu oraz wyczyszczenie i przywrócenie listy. Wszystkie testy przechodzą.
+  \item \textbf{Aplikacja mobilna} -- sprawdzenie typów TypeScript (\texttt{tsc --noEmit}) bez błędów, \texttt{expo-doctor}: 20/20 testów zgodności.
+  \item \textbf{Przejście przez wszystkie ekrany} -- skrypt Puppeteer w przeglądarce Firefox (ekran 390 \(\times\) 844 px) wykonuje scenariusze z rozdziału~\ref{sec:scenariusze} na wersji web aplikacji połączonej z prawdziwym API. Powstało 48 zrzutów (\texttt{docs/img}). Konsola przeglądarki nie zgłosiła błędów; jedyną odpowiedzią 401 było celowo błędne hasło. Przejście wykryło problem P18 opisany wyżej.
+  \item \textbf{Ograniczenia weryfikacji} -- aplikacji nie uruchomiono na fizycznym telefonie, dlatego blokada wygaszania ekranu, powiadomienie minutnika, wibracja i aparat zostały sprawdzone tylko na poziomie kodu i typów. Należy je zweryfikować w pilotażu testów (rozdz.~\ref{sec:przebieg}).
+\end{itemize}
+
+\textbf{Poza zakresem} (zgodnie ze specyfikacją z zadania 2 i decyzjami z zadania 4): logowanie przez Google/Apple, rekomendacje AI, rozpoznawanie zdjęć, oceny gwiazdkowe, przeliczanie porcji, wspólna lista domowników i praca bez internetu.
+
+\subsection{Uruchomienie}
+
+Szczegółowa instrukcja jest w pliku \texttt{README.md}. W skrócie:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item API z bazą w pamięci i danymi przykładowymi (Java 25, port 8080):\\
+    \texttt{mvn spring-boot:run -Dspring-boot.run.profiles=dev}\\
+    z PostgreSQL: \texttt{docker compose up -d}, a potem \texttt{mvn spring-boot:run}.
+  \item Aplikacja: \texttt{npm install}, w pliku \texttt{.env} adres API (\texttt{EXPO\_PUBLIC\_API\_URL}), a potem \texttt{npx expo start}. Na telefonie trzeba zainstalować wersję deweloperską (\texttt{npx expo run:android}) albo plik APK (\texttt{eas build}); w przeglądarce: \texttt{npx expo start --web}.
+  \item Konto demonstracyjne: \texttt{demo@recipebox.pl} / \texttt{Obiad2026!} -- 12 przepisów (5 ulubionych) i 7 przepisów od innych użytkowników, te same co w makiecie z zadania 5.
+\end{enumerate}
+
+% =====================================================================
+\section{Instrukcja obsługi dla użytkownika}
+\label{sec:instrukcja}
+
+Instrukcja obsługi jest osobnym dokumentem (\texttt{docs/instrukcja-obslugi.pdf}, 12 stron, 36 zrzutów), przeznaczonym dla użytkowników końcowych, w tym dla persony seniora. Przy jej pisaniu przyjęto zasady:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{słownictwo z interfejsu} -- nazwy przycisków są cytowane dokładnie i wyróżnione kolorem akcentu, np. \textbf{„Dopisz przepis”}; instrukcja nie używa terminów technicznych z tabeli 3 zadania 4 („planer”, „biblioteka”, „generuj”);
+  \item \textbf{zadania zamiast opisu ekranów} -- rozdziały odpowiadają celom użytkownika („Dopisywanie przepisu z zeszytu”, „W sklepie”, „Po zakupach”), a kroki są numerowane;
+  \item \textbf{zrzut przy każdym zadaniu} -- cztery ekrany w rzędzie, w kolejności wykonywania zadania;
+  \item \textbf{cofanie i bezpieczeństwo} -- instrukcja zaczyna się od informacji, że zmiany można cofnąć, bo persona seniora obawia się pomyłki;
+  \item \textbf{rozwiązywanie problemów} -- tabela „Najczęstsze problemy” z dziewięcioma sytuacjami i odpowiedziami.
+\end{itemize}
+
+\begin{center}
+\captionof{table}{Struktura instrukcji obsługi}\label{tab:instrukcja}
+{\small
+\begin{tabularx}{\textwidth}{@{}L{4.6cm}YL{2.2cm}@{}}
+\toprule
+Rozdział & Zawartość & Zadania (PU) \\
+\midrule
+1 Czym jest RecipeBox & cel aplikacji, oznaczenia w instrukcji, „Cofnij” & -- \\
+2 Pierwsze kroki & zakładanie konta, ekran powitalny, logowanie, nie pamiętam hasła & PU5 \\
+3 Jak poruszać się po aplikacji & cztery zakładki, Profil, wskazówki & -- \\
+4 Moje przepisy & przekładki, ulubione, karta przepisu, dopisywanie z zeszytu, edycja, usuwanie, widoczność & PU1 \\
+5 Szukanie przepisów & nazwa i składniki, filtry i progi, przepisy od innych & PU2, PU6 \\
+6 Plan tygodnia & wybór tygodnia i posiłków, dodawanie, zmiana, przeniesienie & PU3 \\
+7 Lista zakupów & lista z planu, „Mam”, w sklepie, po zakupach & PU4 \\
+8 Gotowanie krok po kroku & kroki, ramka „Potrzebujesz”, minutnik, przerwa & PU7 \\
+9 Profil i ustawienia & posiłki, wielkość liter, motyw, pomoc & -- \\
+10 Najczęstsze problemy & 9 problemów i rozwiązań & -- \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+% =====================================================================
+\section{Alternatywne formy wsparcia użytkownika}
+\label{sec:wsparcie}
+
+Badania z zadania 1 (nauka aplikacji Obsidian) i wywiady z zadania 2 pokazały, że użytkownicy nie czytają dokumentacji, tylko uczą się przez eksplorację. Pomagają im podpowiedzi przy elementach, natychmiastowy efekt działań i możliwość cofnięcia. Dlatego oprócz instrukcji przygotowano cztery formy wsparcia, od najmniej do najbardziej angażującej.
+
+\subsection{Ekran powitalny z instrukcją (samouczek)}
+
+Po pierwszym zalogowaniu aplikacja pokazuje sześć plansz. Każda ma ikonę, tytuł, jedno zdanie i dwie lub trzy konkretne czynności. Plansze można przewijać przyciskami \textit{Dalej / Wstecz}, pominąć przyciskiem \textit{Pomiń} i obejrzeć ponownie z Profilu albo z ekranu Pomoc. Na pierwszej planszy można od razu wybrać większe litery -- persona seniora nie musi szukać tego ustawienia.
+
+\begin{center}
+\captionof{table}{Plansze ekranu powitalnego}\label{tab:onboarding}
+{\small
+\begin{tabularx}{\textwidth}{@{}C{0.6cm}L{3.0cm}YL{2.2cm}@{}}
+\toprule
+Nr & Plansza & Przekazywana wiedza & Problem z zad. 5 \\
+\midrule
+1 & Witaj w RecipeBox & cztery zakładki, „Cofnij”; wybór wielkości liter & P02, P09 \\
+2 & Moje przepisy & „Dopisz przepis”, składnik w jednej linijce, serce = ulubione & P12 \\
+3 & Szukaj & nazwa albo składniki, filtry, „Od innych”, „Przepisz do mojej książki” & P04, P05 \\
+4 & Plan tygodnia & „+ dodaj”, przeniesienie przez „Więcej” → „Przenieś na…” & P09, P13 \\
+5 & Lista zakupów & „Mam”, odhaczanie, dopisywanie & P15, P16 \\
+6 & Gotuję krok po kroku & ilości przy kroku, minutnik, ekran nie gaśnie; gdzie jest Pomoc & P17 \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+\subsection{Wskazówki kontekstowe}
+
+Przy pierwszej wizycie na siedmiu ekranach pojawia się niebieska ramka „Wskazówka” z dwoma lub trzema zdaniami. Znika po dotknięciu „Rozumiem” i nie wraca. W Profilu można przywrócić wszystkie wskazówki. Wskazówki są zapamiętywane osobno dla każdego konta na urządzeniu. Część ma odnośnik „Więcej w Pomocy”, który otwiera odpowiedni rozdział pomocy.
+
+\begin{center}
+\captionof{table}{Wskazówki kontekstowe}\label{tab:wskazowki}
+{\small
+\begin{tabularx}{\textwidth}{@{}L{3.0cm}Y@{}}
+\toprule
+Ekran & Treść wskazówki (skrót) \\
+\midrule
+Moje przepisy & przekładki, serce, „Dopisz przepis” \\
+Karta przepisu & koszyk przy składniku; trzy akcje na dole \\
+Dopisz przepis & składniki jak w zeszycie, podgląd rozpoznania, gwiazdka = obowiązkowe \\
+Szukaj & nazwa albo składniki; dotknięcie włączonego filtra zmienia próg; „Od innych” \\
+Plan tygodnia & przełącznik tygodnia, „+ dodaj”, menu karteczki \\
+Lista zakupów & odhaczanie, „Ukryj kupione”, „Wyczyść listę” z cofnięciem \\
+Gotuję & ekran nie gaśnie, przesunięcie palcem, wyjście zapamiętuje krok i minutnik \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+\subsection{Pomoc w aplikacji}
+
+Ekran \textit{Pomoc} (Profil \ra{} „Instrukcja i najczęstsze pytania”) zawiera 22 pytania i odpowiedzi w siedmiu rozdziałach: Pierwsze kroki, Moje przepisy, Szukanie, Plan tygodnia, Lista zakupów, Gotowanie, Konto i hasło. Pytania są sformułowane słowami użytkowników („Nie pamiętam hasła.”, „Litery są za małe.”). Wyszukiwarka przeszukuje pytania i odpowiedzi, a przycisk „Obejrzyj samouczek” otwiera ekran powitalny.
+
+\subsection{Wideotutorial}
+
+Wideotutorial (\texttt{wideotutorial/index.html}) jest odtwarzaczem pokazu w przeglądarce. Składa się z 23 scen w 7 rozdziałach i trwa ok. 3 minut. Każda scena to zrzut z działającej aplikacji w ramce telefonu i jedno zdanie napisów. Odtwarzacz ma:
+\begin{itemize}[leftmargin=*,nosep]
+  \item automatyczne przechodzenie scen z paskiem postępu oraz sterowanie przyciskami i klawiaturą (spacja, strzałki);
+  \item przyciski rozdziałów (Konto, Przepisy, Szukaj, Plan, Zakupy, Gotowanie, Pomoc), aby obejrzeć tylko potrzebny fragment;
+  \item opcjonalnego \textbf{lektora} -- napisy czytane polskim głosem syntezy mowy przeglądarki (Web Speech API);
+  \item tryb ciemny zgodny z ustawieniem systemu i układ dla telefonu.
+\end{itemize}
+Forma pokazu zamiast pliku wideo pozwala aktualizować tutorial razem z aplikacją: po zmianie interfejsu wystarczy ponownie wykonać skrypt zrzutów. Te same sceny stanowią scenariusz nagrania ekranu telefonu z lektorem, jeśli potrzebny jest plik MP4 do serwisu wideo.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{wideotutorial}
+  \caption{Wideotutorial -- rozdział „Przepisy”, scena 4 z 23}
+\end{figure}
+
+{\small
+\begin{xltabular}{\textwidth}{@{}C{0.6cm}L{1.9cm}L{3.2cm}Y@{}}
+\caption{Scenariusz wideotutorialu}\label{tab:scenopis}\\
+\toprule
+Nr & Rozdział & Ekran & Napis i lektor \\
+\midrule
+\endfirsthead
+\toprule
+Nr & Rozdział & Ekran & Napis i lektor \\
+\midrule
+\endhead
+1 & Konto & Start & RecipeBox to Twoja książka kucharska, plan obiadów i lista zakupów. Na początek dotknij „Utwórz konto”. \\
+2 & Konto & Rejestracja & Wpisz adres e-mail i hasło. Wymagania hasła odhaczają się na zielono podczas pisania. \\
+3 & Konto & Ekran powitalny & Po pierwszym zalogowaniu zobaczysz krótki samouczek. Już tutaj możesz wybrać większe litery. \\
+4 & Przepisy & Moje przepisy & Zakładka „Przepisy” to Twoja książka. Przekładki pokazują rodzaje dań, a serce – ulubione przepisy. \\
+5--6 & Przepisy & Dopisz przepis & Pola z gwiazdką są obowiązkowe. Składniki pisz jak w zeszycie, jeden w linijce; pod linijką widać, co aplikacja rozpoznała. \\
+7 & Przepisy & Karta przepisu & Czas, kalorie na porcję i wartości odżywcze na górze, a na dole trzy przyciski akcji. \\
+8--10 & Szukaj & Szukaj, filtr, przepis od innych & Składniki zamieniają się w żetony; dotknięcie włączonego filtra zmienia próg; „Przepisz do mojej książki”. \\
+11--14 & Plan & Wybór przepisu, plan, przeniesienie & „+ dodaj” przy dniu; tydzień pn--nd i przełącznik; „Więcej” → „Przenieś na…”; „Cofnij”. \\
+15--17 & Zakupy & Co masz w domu?, lista & „Mam” przy produktach z domu; działy sklepu i zsumowane ilości; dopisywanie z podpowiedziami. \\
+18--21 & Gotowanie & Krok, minutnik, przerwa & Jeden krok i duże przyciski; minutnik z wibracją; przerwanie zapamiętuje krok; „Kontynuuj od kroku”. \\
+22--23 & Pomoc & Profil, Pomoc & Ustawienia posiłków, liter i motywu; Pomoc i ponowny samouczek. \\
+\bottomrule
+\end{xltabular}
+}
+
+\subsection{Podpowiedzi wbudowane w interfejs}
+
+Najwięcej wsparcia nie wymaga od użytkownika żadnej dodatkowej czynności, bo jest częścią samego interfejsu:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{podgląd rozpoznania} pod każdą linijką składnika („ilość: 3 łyżki · produkt: mąki”) i licznik kroków;
+  \item \textbf{wymagania hasła} widoczne od początku i odhaczane podczas pisania;
+  \item \textbf{puste stany z akcją} -- pusta książka proponuje „Dopisz przepis” i „Szukaj przepisów od innych”, pusty wynik wyszukiwania proponuje wyłączenie filtrów, „Szukaj osobno” albo „Szukaj we wszystkich”;
+  \item \textbf{komunikaty po każdej zmianie} z akcją „Cofnij” albo „Otwórz”;
+  \item \textbf{potwierdzenia} przed nieodwracalnymi skutkami („Wyczyścić listę?”, „Przerwać gotowanie?”, „Odrzucić zmiany?”) i informacja o zajętych dniach w oknach planu;
+  \item \textbf{etykiety dla czytnika ekranu} (TalkBack, VoiceOver) na przyciskach z ikonami, np. „Dodaj na listę: pieczarki”.
+\end{itemize}
+
+\begin{center}
+\captionof{table}{Formy wsparcia a persony}\label{tab:wsparcie-persony}
+{\small
+\begin{tabularx}{\textwidth}{@{}L{4.0cm}C{1.8cm}C{2.4cm}C{1.8cm}Y@{}}
+\toprule
+Forma wsparcia & Rodzic & Młody dorosły & Senior & Kiedy \\
+\midrule
+Podpowiedzi w interfejsie & \tak & \tak & \tak & zawsze, w trakcie zadania \\
+Wskazówki kontekstowe & \tak & -- & \tak & pierwsza wizyta na ekranie \\
+Ekran powitalny & \tak & (pomija) & \tak & po pierwszym zalogowaniu \\
+Pomoc z wyszukiwarką & \tak & \tak & \tak & gdy użytkownik utknie \\
+Wideotutorial z lektorem & -- & -- & \tak & przed rozpoczęciem, z bliskimi \\
+Instrukcja PDF & -- & -- & \tak & wydruk przy telefonie \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+% =====================================================================
+\section{Scenariusze zadań testowych dla użytkowników}
+\label{sec:scenariusze}
+
+\subsection{Cel testów}
+
+Testy użyteczności z udziałem użytkowników mają sprawdzić:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item czy użytkownicy reprezentujący trzy persony samodzielnie wykonują zadania PU1--PU7;
+  \item czy poprawki R01--R17 usunęły problemy P01--P17 przewidziane w zadaniu 5 (tab.~\ref{tab:pokrycie});
+  \item czy rzeczywiste czasy wykonania zadań są zgodne z modelem KLM/TLM z zadania 5;
+  \item czy zrozumiałe są metafory, które nie potwierdziły się w prototypach z zadania 4: przekładki (M2), serce (M15) i koszyk jako sekcja kupionych (M9);
+  \item czy formy wsparcia z rozdziału~\ref{sec:wsparcie} pomagają, gdy użytkownik utknie.
+\end{enumerate}
+
+\subsection{Uczestnicy}
+
+Planowanych jest 9 uczestników, po trzech na personę. Według Nielsena i Landauera pięciu uczestników wykrywa ok. 85\% problemów w jednorodnej grupie, a trzy grupy po trzy osoby pozwalają porównać persony.
+
+\begin{center}
+\captionof{table}{Uczestnicy testów}\label{tab:uczestnicy}
+{\small
+\begin{tabularx}{\textwidth}{@{}L{3.2cm}C{1.2cm}Y@{}}
+\toprule
+Grupa & Liczba & Kryteria doboru \\
+\midrule
+Persona rodzica & 3 & 35--55 lat, gotuje dla rodziny min. 4 razy w tygodniu, robi listę zakupów; w tym U1 lub U2 z wywiadów \\
+Persona młodego dorosłego & 3 & 19--26 lat, gotuje samodzielnie, liczy kalorie lub białko; w tym U3 lub U4 z wywiadów \\
+Persona seniora & 3 & 65+, smartfon krócej niż 3 lata lub powiększona czcionka systemowa; przepisy w zeszycie \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+Kryteria wykluczenia: udział w projektowaniu aplikacji, zawodowa praca w IT lub UX. Każdy uczestnik podpisuje zgodę na nagrywanie.
+
+\subsection{Środowisko i przebieg sesji}
+\label{sec:przebieg}
+
+\textbf{Środowisko.} Telefon z Androidem (ok. 6,5 cala) z zainstalowanym RecipeBox, API z danymi przykładowymi i stałą datą „dziś” -- niedziela 22 listopada 2026~r. (\texttt{DEMO\_TODAY}, \texttt{EXPO\_PUBLIC\_TODAY}), aby zadania planowania przyszłego tygodnia były powtarzalne. Uczestnik loguje się na konto demonstracyjne (poza zadaniami TS1--TS2). Rejestracja: nagranie ekranu telefonu, kamera nad dłońmi i dźwięk. Sesję prowadzi moderator, a obserwator notuje w arkuszu (tab.~\ref{tab:arkusz}). Przed testami zaplanowano sesję pilotażową z jedną osobą spoza próby, która sprawdzi też blokadę wygaszania ekranu, powiadomienie minutnika i aparat na telefonie.
+
+\textbf{Przebieg (ok. 60 minut).}
+\begin{enumerate}[leftmargin=*,nosep]
+  \item Powitanie, zgoda, krótka ankieta wstępna: wiek, telefon, sposób przechowywania przepisów (5 min).
+  \item Instrukcja: metoda głośnego myślenia; „testujemy aplikację, nie Panią/Pana”; nie podpowiadamy (3 min).
+  \item Zadania TS1--TS10 w kolejności z tabeli~\ref{tab:zadania-test}. Po każdym zadaniu pytanie SEQ (40 min).
+  \item Kwestionariusz SUS i pytania o metafory (7 min).
+  \item Wywiad końcowy i podziękowanie (5 min).
+\end{enumerate}
+
+\textbf{Zasady pomocy.} Moderator nie podpowiada. Po 2 minutach bez postępu pyta: „Co chciałaby Pani / chciałby Pan teraz zrobić?”. Po kolejnej minucie proponuje skorzystanie z Pomocy w aplikacji. Interwencja moderatora oznacza zadanie jako wykonane z pomocą. Przekroczenie czasu maksymalnego kończy zadanie jako niewykonane.
+
+\textbf{Kolejność i grupy.} Wszyscy wykonują zadania TS1--TS10. Senior zaczyna od TS1 z ekranem powitalnym (pierwsze uruchomienie). Pozostali najpierw logują się na konto demonstracyjne, a ekran powitalny oglądają, jeśli chcą -- pozwala to zmierzyć skuteczność samouczka (miara M11).
+
+\subsection{Scenariusze zadań}
+
+Uczestnik otrzymuje treść zadania na kartce, sformułowaną jako sytuacja z życia, bez nazw przycisków. Ścieżka optymalna i kryteria są tylko dla moderatora.
+
+{\small
+\begin{xltabular}{\textwidth}{@{}L{0.9cm}YL{4.6cm}@{}}
+\caption{Scenariusze zadań testowych}\label{tab:zadania-test}\\
+\toprule
+ID & Treść dla uczestnika i stan początkowy & Kryterium sukcesu, ścieżka optymalna, czas \\
+\midrule
+\endfirsthead
+\toprule
+ID & Treść dla uczestnika i stan początkowy & Kryterium sukcesu, ścieżka optymalna, czas \\
+\midrule
+\endhead
+TS1 & \textit{„Wnuczka poleciła Pani/Panu aplikację do przepisów. Proszę założyć konto na adres test01@poczta.pl z hasłem Obiad2026! i zacząć z niej korzystać.”} Start: ekran startowy W1. PU5, F1. &
+Sukces: widoczna pusta książka „Moje przepisy”. Ścieżka: Utwórz konto \ra{} e-mail \ra{} hasło \ra{} Utwórz konto \ra{} samouczek (Dalej\(\times\)5 albo Pomiń). Cel: 2 min (senior 3 min), max 6 min. \\
+TS2 & \textit{„Wylogował(a) się Pan(i) i nie pamięta hasła. Proszę ustawić nowe hasło Zupa2026!. Kod z e-maila poda moderator.”} Start: ekran logowania. PU5, R03. &
+Sukces: zalogowanie nowym hasłem. Ścieżka: Nie pamiętam hasła \ra{} Wyślij kod \ra{} kod \ra{} nowe hasło \ra{} Ustaw. Cel: 2 min, max 5 min. \\
+TS3 & \textit{„Proszę przepisać do aplikacji przepis z tej kartki z zeszytu.”} (Placki ziemniaczane: obiad, 40 min, 4 porcje, 6 składników, 4 kroki). Start: zakładka Przepisy. PU1, R12. &
+Sukces: zapisany przepis z 6 składnikami rozpoznanymi z ilością i 4 krokami, rodzaj „Obiad”. KLM: 127 s. Cel: 5 min (senior 8 min), max 12 min. \\
+TS4 & \textit{„Ma Pan(i) makaron i pieczarki, a obiad musi być gotowy w pół godziny i mieć mniej niż 600 kcal na porcję. Proszę znaleźć takie danie, powiedzieć, ile ma białka, i dodać jego składniki do listy zakupów.”} Start: zakładka Przepisy. PU2, PU4, R04--R08. &
+Sukces: otwarty przepis spełniający warunki, podane białko (19 g lub 18 g), składniki na liście. Ścieżka: Szukaj \ra{} „makaron pieczarki” \ra{} do 30 min \ra{} do 600 kcal \ra{} wynik \ra{} Na listę. KLM: 19 s. Cel: 60 s, max 3 min. \\
+TS5 & \textit{„Koleżanka marta.wege poleciła Panu/Pani curry z ciecierzycą. Proszę zapisać ten przepis u siebie.”} Start: zakładka Przepisy. PU6, F3. &
+Sukces: kopia w „Moich przepisach” z informacją „Przepisane od: marta.wege”. Ścieżka: Szukaj \ra{} „curry” \ra{} przepis \ra{} Przepisz do mojej książki. KLM: 12 s. Cel: 45 s, max 3 min. \\
+TS6 & \textit{„Jest niedziela wieczór. Proszę zaplanować obiady na przyszły tydzień: pn zupa pomidorowa, wt kotlety mielone, śr pierogi ruskie, czw spaghetti, pt pieczona ryba, nd rosół. Potem okazuje się, że w środę jesteście u babci – proszę przenieść pierogi na sobotę.”} Start: zakładka Przepisy. PU3, R13, R14. &
+Sukces: 6 obiadów we właściwych dniach tygodnia 23--29.11, pierogi w sobotę. Ścieżka: Plan \ra{} 6\(\times\)(+ dodaj \ra{} przepis) \ra{} Więcej \ra{} Przenieś na… \ra{} sobota \ra{} Przenieś. KLM: 24 s. Cel: 4 min, max 8 min. \\
+TS7 & \textit{„Proszę zrobić listę zakupów na ten plan. Ziemniaki i jajka są w domu. Proszę dopisać papier do pieczenia. W sklepie kupił(a) Pan(i) marchew, pietruszkę i seler – proszę je odhaczyć i ukryć kupione produkty. Po zakupach proszę wyczyścić listę.”} Start: plan z TS6. PU4, R15, R16. &
+Sukces: lista bez ziemniaków i jajek, z papierem, 3 odhaczone, „Ukryj kupione” włączone, lista wyczyszczona. KLM: 25 s (dom + sklep). Cel: 3 min, max 6 min. Łącznie TS6+TS7 \(\le\) 10 min (miara sukcesu persony rodzica z zadania 4). \\
+TS8 & \textit{„Piecze Pan(i) ciasto drożdżowe ze śliwkami według aplikacji. Proszę sprawdzić, ile mąki potrzeba w kroku 3, w kroku 5 włączyć minutnik, a w trakcie wyrastania ciasta wyjść z aplikacji, wrócić do niej i dokończyć pieczenie.”} Start: zakładka Przepisy. PU7, R17. &
+Sukces: podana ilość (500 g), minutnik uruchomiony, powrót do kroku 5 („Kontynuuj od kroku 5”), ekran „Smacznego!”. KLM: 27 s. Cel: 3 min, max 6 min. \\
+TS9 & \textit{„Litery wydają się Panu/Pani za małe, a w planie chce Pan(i) widzieć obiady i kolacje. Proszę to ustawić.”} Start: dowolna zakładka. F1, R02, R14. &
+Sukces: „Większa” wielkość liter, w profilu zaznaczone Obiad i Kolacja. Ścieżka: Profil \ra{} Większa \ra{} Kolacja. Cel: 60 s, max 3 min. \\
+TS10 & \textit{„Przez pomyłkę usunął(ęła) Pan(i) przepis na sałatkę grecką. Proszę go przywrócić. Potem proszę sprawdzić w aplikacji, jak dodać zdjęcie do przepisu.”} Start: otwarty przepis „Sałatka grecka”. Moderator prosi o usunięcie, potem czyta zadanie. H3, H9, wsparcie. &
+Sukces: przepis przywrócony przyciskiem „Cofnij”; odpowiedź znaleziona w Pomocy (wyszukiwanie „zdjęcie” albo rozdział „Moje przepisy”). Cel: 90 s, max 4 min. \\
+\bottomrule
+\end{xltabular}
+}
+
+Czasy KLM pochodzą z tabeli 10 zadania 5 (wariant v2) i dotyczą wprawnego użytkownika. Czasy docelowe uwzględniają, że uczestnicy widzą aplikację pierwszy raz i myślą na głos.
+
+\subsection{Pytania po zadaniach i po sesji}
+
+\textbf{Po każdym zadaniu -- SEQ} (\textit{Single Ease Question}): „Jak łatwe lub trudne było to zadanie?” w skali 1 (bardzo trudne) -- 7 (bardzo łatwe).
+
+\textbf{Po sesji -- SUS} (\textit{System Usability Scale}) w polskim tłumaczeniu, skala 1--5 (zdecydowanie się nie zgadzam -- zdecydowanie się zgadzam):
+\begin{enumerate}[leftmargin=*,nosep]
+  \item Myślę, że chciał(a)bym często korzystać z tej aplikacji.
+  \item Aplikacja wydała mi się niepotrzebnie skomplikowana.
+  \item Aplikacja była łatwa w użyciu.
+  \item Myślę, że do korzystania z aplikacji potrzebowałbym/potrzebowałabym pomocy technicznej.
+  \item Różne funkcje aplikacji były dobrze ze sobą połączone.
+  \item W aplikacji było zbyt wiele niespójności.
+  \item Myślę, że większość ludzi bardzo szybko nauczy się korzystać z tej aplikacji.
+  \item Aplikacja była bardzo niewygodna w użyciu.
+  \item Czułem/czułam się pewnie, korzystając z aplikacji.
+  \item Musiał(a)bym nauczyć się wielu rzeczy, zanim zacząłbym/zaczęłabym korzystać z tej aplikacji.
+\end{enumerate}
+Wynik: \(\text{SUS} = 2{,}5 \cdot \left[\sum_{i \in \{1,3,5,7,9\}} (s_i - 1) + \sum_{i \in \{2,4,6,8,10\}} (5 - s_i)\right]\), zakres 0--100.
+
+\textbf{Pytania o metafory} (pokazanie ekranu i pytanie „Co to oznacza? Co się stanie po dotknięciu?”): przekładki nad listą przepisów (M2), serce przy przepisie (M15), sekcja „W koszyku” (M9), żółta karteczka w planie (M6), żetony w wyszukiwarce (M5).
+
+\textbf{Wywiad końcowy}: Co było najłatwiejsze, a co najtrudniejsze? Czego brakowało? Czy korzystał(a)by Pan(i) z aplikacji zamiast zeszytu i kartki? Czy wskazówki i ekran powitalny pomogły, czy przeszkadzały?
+
+\subsection{Arkusz obserwacji}
+
+\begin{center}
+\captionof{table}{Arkusz obserwacji (wypełniany dla każdego uczestnika i zadania)}\label{tab:arkusz}
+{\small
+\begin{tabularx}{\textwidth}{@{}L{3.6cm}Y@{}}
+\toprule
+Pole & Sposób zapisu \\
+\midrule
+Uczestnik, persona, zadanie & np. S2, senior, TS6 \\
+Wynik & 1 -- sukces samodzielnie; 0,5 -- sukces z pomocą lub z błędem krytycznym naprawionym przez uczestnika; 0 -- porażka lub przekroczony czas \\
+Czas [s] & od przeczytania zadania do osiągnięcia stanu końcowego (z nagrania) \\
+Dotknięcia & liczba dotknięć i gestów (z nagrania ekranu) \\
+Ekrany odwiedzone & liczba wszystkich i różnych ekranów (do miary zagubienia) \\
+Błędy & opis; K -- krytyczny (uniemożliwia lub zmienia wynik), N -- niekrytyczny (naprawiony) \\
+Pomoc & pytanie do moderatora / Pomoc w aplikacji / wskazówka / samouczek \\
+SEQ & 1--7 \\
+Problem i cytat & obserwacja, wypowiedź uczestnika, powiązanie z P/R lub nowy problem \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+\begin{center}
+\captionof{table}{Które zadania sprawdzają poprawki z zadania 5}\label{tab:pokrycie}
+{\small
+\begin{tabularx}{\textwidth}{@{}L{3.2cm}Y@{}}
+\toprule
+Zadanie & Problemy / poprawki z zadania 5 \\
+\midrule
+TS1, TS9 & P02/R02 (Profil w każdej zakładce), P09/R09 (podpisy ikon) \\
+TS2 & P03/R03 (odzyskanie hasła) \\
+TS3 & P11/R11 (kto widzi przepis), P12/R12 (pola obowiązkowe) \\
+TS4 & P04/R04, P05/R05, P06/R06, P07/R07, P08/R08 (wyszukiwanie, filtry, kalorie, makro) \\
+TS5 & P10/R10 (przepisy od innych w planie i na liście) \\
+TS6 & P13/R13 (tydzień pn--nd), P14/R14 (pory posiłków), P09/R09 (menu karteczki) \\
+TS7 & P15/R15 („Mam”), P16/R16 („Ukryj kupione”) \\
+TS8 & P17/R17 (przerwanie gotowania) \\
+TS10 & P01/R01 i heurystyki H3, H9 (cofnięcie, pomoc) \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+% =====================================================================
+\section{Miary i kryteria oceny użyteczności}
+\label{sec:miary}
+
+\subsection{Model oceny}
+
+Ocena opiera się na definicji użyteczności z normy ISO 9241-11:2018: stopień, w jakim określeni użytkownicy mogą osiągnąć określone cele \textbf{skutecznie}, \textbf{wydajnie} i z \textbf{satysfakcją} w określonym kontekście użycia. Model uzupełniono o cztery wymiary wynikające z poprzednich zadań:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{łatwość nauki} -- persona seniora i pierwszy kontakt z aplikacją (zadanie 1);
+  \item \textbf{zrozumiałość metafor} -- metafory niepotwierdzone w zadaniu 4;
+  \item \textbf{skuteczność wsparcia} -- formy wsparcia z rozdziału~\ref{sec:wsparcie};
+  \item \textbf{dostępność} -- wymagania UX ze specyfikacji (kontrast, powiększona czcionka, czytniki ekranu).
+\end{itemize}
+
+\subsection{Miary}
+
+{\small
+\begin{xltabular}{\textwidth}{@{}L{0.8cm}L{2.9cm}YL{2.5cm}@{}}
+\caption{Miary użyteczności}\label{tab:miary}\\
+\toprule
+ID & Miara & Definicja i sposób obliczenia & Źródło danych \\
+\midrule
+\endfirsthead
+\toprule
+ID & Miara & Definicja i sposób obliczenia & Źródło danych \\
+\midrule
+\endhead
+\multicolumn{4}{@{}l}{\textit{Skuteczność}} \\
+M1 & Wskaźnik ukończenia & \(S = \frac{\sum w_{u,z}}{n}\), gdzie \(w = 1\) (sukces samodzielnie), 0,5 (z pomocą), 0 (porażka); dla zadania i dla persony. Przedział ufności metodą skorygowanego Walda (Sauro, Lewis). & arkusz obserwacji \\
+M2 & Błędy & liczba błędów krytycznych i niekrytycznych na zadanie i uczestnika & nagranie, arkusz \\
+M3 & Problemy użyteczności & liczba nowych i powtórzonych problemów oraz ich ciężkość w skali Nielsena 0--4 (jak w zad. 5) & analiza nagrań \\
+\multicolumn{4}{@{}l}{\textit{Wydajność}} \\
+M4 & Czas wykonania & czas od przeczytania zadania do stanu końcowego; wynik: mediana i średnia geometryczna (rozkład czasów jest prawoskośny) & nagranie \\
+M5 & Stosunek do KLM & \(r = t_{\text{med}} / t_{\text{KLM}}\) -- ile razy uczestnik był wolniejszy od wprawnego użytkownika z modelu z zad. 5 & M4, tab. 10 zad. 5 \\
+M6 & Efektywność ścieżki & \(E = d_{\text{opt}} / d\) -- liczba dotknięć na ścieżce optymalnej podzielona przez liczbę dotknięć uczestnika & nagranie ekranu \\
+M7 & Zagubienie (\textit{lostness}) & \(L = \sqrt{(N/S - 1)^2 + (R/N - 1)^2}\), gdzie \(S\) -- wszystkie odwiedzone ekrany, \(N\) -- różne ekrany, \(R\) -- minimalna liczba ekranów (Smith 1996) & nagranie ekranu \\
+\multicolumn{4}{@{}l}{\textit{Satysfakcja}} \\
+M8 & SEQ & średnia ocena łatwości zadania 1--7 & pytanie po zadaniu \\
+M9 & SUS & wynik 0--100 dla uczestnika; średnia dla persony i ogółem; przelicznik na skalę ocen Bangora (np. 72 = „dobra”) & kwestionariusz \\
+\multicolumn{4}{@{}l}{\textit{Łatwość nauki i wsparcie}} \\
+M10 & Krzywa uczenia & \(u = t_2 / t_1\) -- czas drugiego dodania obiadu do planu w TS6 względem pierwszego (to samo działanie) & M4 dla kroków TS6 \\
+M11 & Skuteczność wsparcia & odsetek sytuacji „utknięcia”, w których skorzystanie ze wskazówki, Pomocy lub samouczka doprowadziło do sukcesu bez moderatora; liczba próśb o pomoc moderatora na uczestnika & arkusz (pole „Pomoc”) \\
+M12 & Zrozumienie metafor & odsetek poprawnych interpretacji M2, M5, M6, M9, M15 & pytania po sesji \\
+\multicolumn{4}{@{}l}{\textit{Dostępność}} \\
+M13 & Zgodność z wymaganiami dostępności & lista kontrolna WCAG 2.2 AA dla aplikacji mobilnych: kontrast tekstu \(\ge 4{,}5{:}1\), cele dotyku \(\ge 48\) dp, działanie przy czcionce systemowej 200\%, etykiety czytnika dla przycisków z ikonami, brak informacji przekazywanej tylko kolorem; plus wykonanie TS4 z TalkBack przez jednego uczestnika & audyt ekspercki, Accessibility Scanner \\
+\bottomrule
+\end{xltabular}
+}
+
+\subsection{Kryteria akceptacji}
+
+Kryteria wyznaczają minimalny poziom, przy którym aplikację uznaje się za gotową do wydania. Część wartości wynika bezpośrednio z miar sukcesu person z zadania 4 (tab. 1): plan i lista w mniej niż 10 minut (rodzic), od otwarcia aplikacji do przepisu w mniej niż minutę (młody dorosły), samodzielne dopisanie przepisu i przejście przez kroki gotowania (senior).
+
+{\small
+\begin{xltabular}{\textwidth}{@{}L{0.8cm}YL{5.0cm}@{}}
+\caption{Kryteria akceptacji}\label{tab:kryteria}\\
+\toprule
+Miara & Kryterium & Uzasadnienie \\
+\midrule
+\endfirsthead
+\toprule
+Miara & Kryterium & Uzasadnienie \\
+\midrule
+\endhead
+M1 & Ogółem \(\ge 90\%\); każde zadanie \(\ge 80\%\); zadania podstawowe TS3, TS6, TS7, TS8 \(\ge 90\%\) w każdej personie & średnia branżowa ukończenia zadań to ok. 78\% (Sauro); aplikacja dotyczy codziennych czynności, więc próg jest wyższy \\
+M2 & 0 błędów krytycznych w TS6, TS7 (lista z błędnymi produktami); średnio \(\le 1\) błąd niekrytyczny na zadanie & w zad. 5 pomyłki P13 i P15 kosztowały 35--46 s i dawały złą listę \\
+M3 & 0 problemów o ciężkości 4; \(\le 2\) o ciężkości 3; żaden z P01--P17 nie powtarza się z ciężkością \(\ge 2\) & weryfikacja poprawek R01--R17 \\
+M4 & Mediana: TS4 \(\le 60\) s; TS6 + TS7 \(\le 10\) min (rodzic); TS1 \(\le 3\) min i TS3 \(\le 8\) min (senior); pozostałe zadania -- czas docelowy z tab.~\ref{tab:zadania-test} & miary sukcesu person z zad. 4 \\
+M5 & \(r \le 3\) dla TS4--TS8 u młodego dorosłego i rodzica; \(r \le 5\) u seniora & nowicjusz z głośnym myśleniem jest wolniejszy od modelu KLM; większa różnica wskazuje na problem z odkryciem akcji \\
+M6 & \(E \ge 0{,}7\) dla każdego zadania & najwyżej ok. 30\% zbędnych dotknięć \\
+M7 & \(L < 0{,}4\) (mediana dla zadania); \(L > 0{,}5\) oznacza zagubienie & progi Smitha (1996) \\
+M8 & Średnia SEQ \(\ge 5{,}5\); żadne zadanie poniżej 4,5 & średnia SEQ w badaniach to ok. 5,5 (Sauro) \\
+M9 & SUS ogółem \(\ge 72\) („dobra”); każda persona \(\ge 68\) (powyżej średniej) & średni wynik SUS to 68 (Sauro, Bangor) \\
+M10 & \(u \le 0{,}6\) & drugie wykonanie co najmniej o 40\% szybsze -- interfejs jest łatwy do zapamiętania \\
+M11 & \(\ge 70\%\) „utknięć” rozwiązanych samodzielnie dzięki formom wsparcia; \(\le 1\) prośba o pomoc moderatora na uczestnika (senior \(\le 2\)) & sprawdzenie celowości samouczka, wskazówek i Pomocy \\
+M12 & \(\ge 75\%\) poprawnych interpretacji każdej metafory; poniżej 50\% -- zmiana metafory (np. przekładki \ra{} lista rozwijana „Rodzaj dania”) & decyzja odłożona w zad. 4 \\
+M13 & 100\% punktów listy kontrolnej; TS4 wykonane z TalkBack bez pomocy & wymagania UX ze specyfikacji \\
+\bottomrule
+\end{xltabular}
+}
+
+\subsection{Analiza wyników i decyzje}
+
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Obliczenie miar} dla każdego zadania i każdej persony. Przy 3 osobach w grupie wyniki dla persony mają charakter jakościowy; wnioski ilościowe wyciąga się dla wszystkich 9 uczestników, z przedziałami ufności.
+  \item \textbf{Porównanie z zadaniem 5}: dla każdej poprawki R01--R17 rozstrzygnięcie, czy problem nie wystąpił (poprawka skuteczna), wystąpił rzadziej lub z niższą ciężkością (częściowo skuteczna), czy wystąpił tak samo (nieskuteczna). Porównanie czasów z KLM (M5) wskaże zadania, w których przewidywania modelu były zbyt optymistyczne.
+  \item \textbf{Nowe problemy} -- opis, liczba uczestników, ciężkość, naruszona heurystyka i propozycja poprawki, w tym samym formacie co tabela problemów w zadaniu 5.
+  \item \textbf{Decyzja o wydaniu}: wszystkie kryteria spełnione -- wydanie; niespełnione M1, M2 lub M3 -- poprawki i powtórny test zadań, których dotyczą (3 uczestników z persony, która miała problem); niespełnione pozostałe kryteria -- poprawki w kolejnej wersji.
+  \item \textbf{Raport} -- tabela wyników dla każdego kryterium (spełnione / niespełnione), lista problemów według ciężkości, cytaty uczestników i nagrania kluczowych momentów.
+\end{enumerate}
+
+\begin{center}
+\captionof{table}{Wzór zestawienia wyników (wypełniany po testach)}\label{tab:wyniki}
+{\small
+\begin{tabularx}{\textwidth}{@{}L{1.2cm}*{8}{C{1.05cm}}Y@{}}
+\toprule
+Zadanie & M1 [\%] & M2 & t\(_{\text{med}}\) [s] & \(r\) & \(E\) & \(L\) & SEQ & Pomoc & Kryteria spełnione? \\
+\midrule
+TS1 & & & & -- & & & & & \\
+TS2 & & & & -- & & & & & \\
+TS3 & & & & & & & & & \\
+\(\vdots\) & & & & & & & & & \\
+TS10 & & & & -- & & & & & \\
+\midrule
+Razem & & & & & & & & & SUS: \ldots{} \\
+\bottomrule
+\end{tabularx}
+}
+\end{center}
+
+% ---------------------------------------------------------------------
+\section*{Podsumowanie}
+\addcontentsline{toc}{section}{Podsumowanie}
+
+\begin{enumerate}[leftmargin=*]
+  \item Zaimplementowano pełną aplikację RecipeBox w technologii ze specyfikacji (React Native z Expo, Spring Boot, PostgreSQL). Obejmuje ona funkcjonalności F1--F7, widoki W1--W9 i wszystkie poprawki R01--R17 z zadania 5, także te, których nie było w makiecie: odzyskiwanie hasła, zmienne progi filtrów, automatyczną kopię przepisu od innych, „Ukryj kupione” i zapamiętanie przerwanego gotowania.
+  \item Implementację sprawdzono 21 testami API i przejściem przez wszystkie ekrany w przeglądarce (48 zrzutów, bez błędów). Przejście wykryło nowy problem P18 (komunikat zasłaniający główną akcję), który poprawiono.
+  \item Przygotowano instrukcję obsługi dla użytkowników końcowych oraz cztery alternatywne formy wsparcia: ekran powitalny, wskazówki kontekstowe, Pomoc z wyszukiwarką i wideotutorial z lektorem. Podpowiedzi wbudowane w interfejs pozostają podstawową formą wsparcia.
+  \item Zaplanowano testy z 9 uczestnikami reprezentującymi trzy persony i dziesięć zadań TS1--TS10. Zadania sprawdzają przypadki użycia PU1--PU7 i każdą poprawkę z zadania 5.
+  \item Zdefiniowano 13 miar w modelu ISO 9241-11, rozszerzonym o łatwość nauki, metafory, wsparcie i dostępność, oraz kryteria akceptacji wynikające z miar sukcesu person i z modelu KLM z zadania 5. Kolejnym krokiem jest pilotaż na fizycznym telefonie i przeprowadzenie testów.
+\end{enumerate}
+
+\end{document}
